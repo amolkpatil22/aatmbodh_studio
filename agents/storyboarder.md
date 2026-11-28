@@ -27,3 +27,4 @@ Give each shot `{id,camera,blocking,action,transition,background,leadMs,tailMs,l
 - Include facial expressions: eyes (wide, narrowed, looking where), mouth (open, closed, smiling), eyebrows.
 - Time character actions to specific dialogue words (e.g., "On 'really?' he raises an eyebrow").
 - Note costume or appearance details that affect the shot.
+- For recurring characters, check `assets/characters/` for established designs and reference them consistently.

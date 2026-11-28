@@ -26,23 +26,45 @@ async function request(endpoint, body, key) {
   return response;
 }
 
-function charactersToWords(characters, startTimes, endTimes) {
+function charactersToWords(characters, startTimes, endTimes, durationMs) {
   const words = [];
   let wordChars = [];
   let wordStart = null;
   let wordEnd = null;
+  let inBracket = false;
 
   for (let i = 0; i < characters.length; i++) {
     const char = characters[i];
     const start = startTimes[i];
     const end = endTimes[i];
 
+    // Skip bracket-enclosed content (SFX/cues like [long pause])
+    if (char === '[') {
+      if (wordChars.length > 0) {
+        words.push({
+          text: wordChars.join(''),
+          startMs: Math.floor(wordStart * 1000),
+          endMs: Math.min(durationMs, Math.ceil(wordEnd * 1000)),
+        });
+        wordChars = [];
+        wordStart = null;
+        wordEnd = null;
+      }
+      inBracket = true;
+      continue;
+    }
+    if (char === ']') {
+      inBracket = false;
+      continue;
+    }
+    if (inBracket) continue;
+
     if (char === ' ' || char === '\n' || char === '\t') {
       if (wordChars.length > 0) {
         words.push({
           text: wordChars.join(''),
           startMs: Math.floor(wordStart * 1000),
-          endMs: Math.ceil(wordEnd * 1000),
+          endMs: Math.min(durationMs, Math.ceil(wordEnd * 1000)),
         });
         wordChars = [];
         wordStart = null;
@@ -59,7 +81,7 @@ function charactersToWords(characters, startTimes, endTimes) {
     words.push({
       text: wordChars.join(''),
       startMs: Math.floor(wordStart * 1000),
-      endMs: Math.ceil(wordEnd * 1000),
+      endMs: Math.min(durationMs, Math.ceil(wordEnd * 1000)),
     });
   }
 
@@ -105,7 +127,8 @@ async function recording(video, line, modelId, force, performance = line.text) {
   const words = charactersToWords(
     alignment.characters,
     alignment.character_start_times_seconds,
-    alignment.character_end_times_seconds
+    alignment.character_end_times_seconds,
+    durationMs
   );
   assert(validWordTimings(words, durationMs), 'Unusable timing for ' + line.id);
 
