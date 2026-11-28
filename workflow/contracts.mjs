@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {assert, fileHash, hash, id, json, ms, root, storyFolder, text, within} from './files.mjs';
+import { assert, fileHash, hash, id, json, ms, root, storyFolder, text, within } from './files.mjs';
 
-export const production = ['scriptor', 'storyboarder', 'audio', 'animator', 'qa'];
+export const production = ['scriptor', 'storyboarder', 'audio', 'animator'];
+export const repairableStages = ['scriptor', 'storyboarder', 'audio', 'animator'];
 export const finalVideoPath = 'export/video.mp4';
 export const outputs = {
   scriptor: 'script.json',
   storyboarder: 'storyboard.json',
   audio: 'audio',
   animator: 'animation',
-  qa: 'qa.json',
   publisher: 'publish',
 };
 
@@ -32,14 +32,11 @@ export function scriptFor(video) {
       'Fill and resolve the ElevenLabs voice ID for ' + member.id);
   }
   assert(['short', 'long'].includes(script.format), 'Specify short or long format');
-  assert(text(script.hook) && ms(script.estimatedDurationMs) && script.estimatedDurationMs > 0,
-    'Script needs an opening hook and runtime estimate');
+  assert(ms(script.estimatedDurationMs) && script.estimatedDurationMs > 0,
+    'Script needs a runtime estimate');
   unique(script.lines, 'script lines');
-  assert(script.lines[0].text === script.hook, 'Hook must be the first spoken line');
-  assert(script.lines.every((line) => text(line.text) && !/[\[\]]/.test(line.text) &&
-    text(line.delivery) && text(line.performance) &&
-    line.performance.replace(/\[[^\[\]]+\]/g, '').replace(/\s+/g, ' ').trim() ===
-      line.text.replace(/\s+/g, ' ').trim() &&
+  assert(script.lines.every((line) => text(line.text) &&
+    text(line.delivery) &&
     script.cast.some((member) => member.id === line.speakerId)), 'Invalid dialogue line');
   return script;
 }
@@ -53,10 +50,10 @@ export function captionThemeFor(video) {
     assert(typeof theme?.[field] === 'string' && /^#[0-9a-f]{6}$/i.test(theme[field]),
       'Invalid caption theme color for ' + field + ' in ' + file);
   }
-  const {fontFamily} = theme;
+  const { fontFamily } = theme;
   assert(fontFamily === undefined || ['serif', 'sans-serif', 'monospace', 'system-ui'].includes(fontFamily),
     'Invalid caption theme fontFamily in ' + file);
-  return {...Object.fromEntries(fields.map((field) => [field, theme[field]])), fontFamily};
+  return { ...Object.fromEntries(fields.map((field) => [field, theme[field]])), fontFamily };
 }
 
 export function boardFor(video, script = scriptFor(video)) {
@@ -93,13 +90,13 @@ export function audioInput(video) {
     })),
     scenes: board.scenes.map((scene) => ({
       id: scene.id,
-      shots: scene.shots.map(({id, leadMs, tailMs, lines}) => ({id, leadMs, tailMs, lines})),
+      shots: scene.shots.map(({ id, leadMs, tailMs, lines }) => ({ id, leadMs, tailMs, lines })),
     })),
   };
 }
 
 function nonempty(file) {
-  const stat = fs.statSync(file, {throwIfNoEntry: false});
+  const stat = fs.statSync(file, { throwIfNoEntry: false });
   assert(stat?.isFile() && stat.size > 0, 'Missing output ' + file);
 }
 
@@ -145,24 +142,24 @@ export function audioFor(video) {
       assert(record.file === clip.file && record.contentHash === clip.contentHash &&
         record.durationMs === duration, 'Alignment does not match the recording for ' + clip.lineId);
       assert(validWordTimings(record.words, duration), 'Invalid word timings for ' + clip.lineId);
-      return {...clip, words: record.words};
+      return { ...clip, words: record.words };
     });
-    return {...scene, clips};
+    return { ...scene, clips };
   });
-  return {audio, scenes};
+  return { audio, scenes };
 }
 
 export function legacyRenderMatches(video) {
   const manifest = json(within(video, 'animation/render.json'));
   if (manifest.video !== 'animation/rendered/video.mp4') return false;
-  const {audio, scenes} = audioFor(video);
+  const { audio, scenes } = audioFor(video);
   const words = scenes.flatMap((scene) => scene.clips.flatMap((clip) =>
     clip.words.map((word) => ({
       lineId: clip.lineId, speakerId: clip.speakerId, sceneId: scene.id, text: word.text,
       startMs: clip.startMs + word.startMs, endMs: clip.startMs + word.endMs,
     }))));
   return manifest.inputHash === hash({
-    audio, captions: {inputHash: audio.inputHash, words}, board: boardFor(video),
+    audio, captions: { inputHash: audio.inputHash, words }, board: boardFor(video),
   });
 }
 
@@ -172,12 +169,12 @@ export function validate(stage, video) {
     case 'storyboarder': return boardFor(video);
     case 'audio': return audioFor(video);
     case 'animator': {
-      const {scenes} = audioFor(video);
+      const { scenes } = audioFor(video);
       const manifest = json(within(video, 'animation/render.json'));
       assert(manifest.scenes.map((scene) => scene.id).join() === scenes.map((scene) => scene.id).join(),
         'Render manifest differs from audio scenes');
       assert(manifest.video === finalVideoPath, 'Invalid final video path');
-      assert(manifest.inputHash === hash({scenes, board: boardFor(video), captionTheme: captionThemeFor(video)}),
+      assert(manifest.inputHash === hash({ scenes, board: boardFor(video), captionTheme: captionThemeFor(video) }),
         'Render does not match current production inputs');
       const final = within(video, manifest.video);
       nonempty(final);
@@ -192,18 +189,6 @@ export function validate(stage, video) {
           'Scene render changed for ' + scene.id);
       }
       return manifest;
-    }
-    case 'qa': {
-      const report = json(within(video, 'qa.json'));
-      assert(['passed', 'failed'].includes(report.verdict), 'Missing QA verdict');
-      if (report.verdict === 'failed') {
-        assert((production.slice(0, -1).includes(report.repairStage) || report.repairStage === null) &&
-          text(report.issue), 'QA failure needs an issue and a known repair stage or null');
-        if (report.sceneId != null) assert(id(report.sceneId), 'Invalid QA scene ID');
-        if (report.lineId != null) assert(id(report.lineId), 'Invalid QA line ID');
-        if (report.timeMs != null) assert(ms(report.timeMs), 'Invalid QA timecode');
-      }
-      return report;
     }
     case 'publisher': {
       nonempty(within(video, 'publish/metadata.md'));

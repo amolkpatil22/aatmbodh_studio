@@ -7,6 +7,7 @@
     "status": "node workflow/run.mjs status",
     "approve": "node workflow/run.mjs approve",
     "revise": "node workflow/run.mjs revise",
+    "repair": "node workflow/run.mjs repair",
     "publish": "node workflow/run.mjs publish",
     "audio": "node workflow/audio.mjs",
     "render": "node workflow/render.mjs",
