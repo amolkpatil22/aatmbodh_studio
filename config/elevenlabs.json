@@ -1,0 +1,33 @@
+{
+  "modelId": "eleven_v4",
+  "narrator": {
+    "voiceId": "F8IvasoAdpDhOjLm5YBm",
+    "description": "Warm, clear storyteller with an expressive but steady pace and crisp diction."
+  },
+  "characters": {
+    "male_young": {
+      "voiceId": "1kvnzrSTos1KbmLKMLCC",
+      "description": "Youthful male voice, bright and energetic with quick reactions."
+    },
+    "male_adult": {
+      "voiceId": "UuDE0Ki4TEAyPHmuPW9p",
+      "description": "Adult male voice, mid-range and conversational with confident delivery."
+    },
+    "male_older": {
+      "voiceId": "5i0xmPB5fWW7Nuat2Wf9",
+      "description": "Older male voice, low and textured with a measured pace."
+    },
+    "female_young": {
+      "voiceId": "WrtO85aB57pmgtRyt83W",
+      "description": "Youthful female voice, light, lively and curious."
+    },
+    "female_adult": {
+      "voiceId": "xFZ2494E4gsdiE6Mdi0l",
+      "description": "Adult female voice, warm and clear with expressive delivery."
+    },
+    "female_older": {
+      "voiceId": "",
+      "description": "Older female voice, grounded and textured with a calm pace."
+    }
+  }
+}

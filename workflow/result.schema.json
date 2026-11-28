@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {"type": "string", "enum": ["completed", "failed"]},
+    "path": {"type": "string"}
+  },
+  "required": ["status", "path"],
+  "additionalProperties": false
+}

@@ -1,0 +1,28 @@
+{
+  "name": "stories-animator-v2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "produce": "node workflow/run.mjs produce",
+    "status": "node workflow/run.mjs status",
+    "approve": "node workflow/run.mjs approve",
+    "revise": "node workflow/run.mjs revise",
+    "publish": "node workflow/run.mjs publish",
+    "audio": "node workflow/audio.mjs",
+    "render": "node workflow/render.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.547",
+    "@remotion/google-fonts": "^4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9"
+  }
+}
