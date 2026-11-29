@@ -6,7 +6,7 @@
   },
   "characters": {
     "male_young": {
-      "voiceId": "1kvnzrSTos1KbmLKMLCC",
+      "voiceId": "0GX60Gc0c2xLTa6QCDkV",
       "description": "Youthful male voice, bright and energetic with quick reactions."
     },
     "male_adult": {
@@ -14,7 +14,7 @@
       "description": "Adult male voice, mid-range and conversational with confident delivery."
     },
     "male_older": {
-      "voiceId": "5i0xmPB5fWW7Nuat2Wf9",
+      "voiceId": "6RDBmepnHSilYYdPZC4W",
       "description": "Older male voice, low and textured with a measured pace."
     },
     "female_young": {
@@ -22,7 +22,7 @@
       "description": "Youthful female voice, light, lively and curious."
     },
     "female_adult": {
-      "voiceId": "xFZ2494E4gsdiE6Mdi0l",
+      "voiceId": "jUjRbhZWoMK4aDciW36V",
       "description": "Adult female voice, warm and clear with expressive delivery."
     },
     "female_older": {
