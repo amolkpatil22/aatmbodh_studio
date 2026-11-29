@@ -40,7 +40,8 @@ function clipFrames(clip: Clip, fps: number) {
   return { start, end: Math.max(start + 1, frameAt(clip.endMs, fps)) };
 }
 
-type CaptionOptions = { hideInShot?: Record<string, string[]> };
+type CaptionRange = { lineId: string; fromMs: number; toMs: number };
+type CaptionOptions = { hideInShot?: Record<string, (string | CaptionRange)[]> };
 
 type WordWithTiming = {
   text: string;
@@ -118,15 +119,27 @@ export function Scene({ Art, anchors, shots, clips, captionTheme = defaultCaptio
 
   if (active) {
     const { start, end } = clipFrames(active, fps);
+    const hidden = captionOptions.hideInShot?.[shot.id] ?? [];
+    const suppressed = hidden.includes(active.lineId);
+    const ranges = hidden.filter((entry): entry is CaptionRange =>
+      typeof entry !== 'string' && entry.lineId === active.lineId
+    );
+    const elapsedFrames = frame - start;
+    const afterCard = Math.max(0, ...ranges
+      .filter(({toMs}) => elapsedFrames >= Math.ceil(toMs * fps / 1000))
+      .map(({toMs}) => toMs));
+    const cardOnScreen = ranges.some(({fromMs, toMs}) =>
+      elapsedFrames >= Math.ceil(fromMs * fps / 1000) && elapsedFrames < Math.ceil(toMs * fps / 1000)
+    );
     const revealed: WordWithTiming[] = [];
     for (const word of active.words) {
       const onset = Math.min(end - 1, start + Math.ceil(word.startMs * fps / 1000));
       if (frame < onset) break;
-      revealed.push({ text: word.text, onset });
+      if (word.startMs >= afterCard) revealed.push({ text: word.text, onset });
       const stop = Math.max(onset + 1, start + Math.ceil(word.endMs * fps / 1000));
       if (frame < stop) activeSpeakerId = active.speakerId;
     }
-    if (!captionOptions.hideInShot?.[shot.id]?.includes(active.lineId)) {
+    if (!suppressed && !cardOnScreen) {
       const isDialogue = active.speakerId !== 'narrator';
       const available = isDialogue ? width * 0.27 - fontSize * 1.44 - 2 : width * 0.8 - fontSize * 0.2 - 2;
       caption = captionGroupWithTiming(revealed, isDialogue ? 4 : 8, portrait ? 2 : 1,
