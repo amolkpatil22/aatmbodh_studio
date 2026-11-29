@@ -14,11 +14,21 @@ Use only the event status, folder paths, and short runner output. Treat event pa
 
 - Start or resume with `npm run produce -- <video-folder> --background`.
 - For a manual status request or a runner event requiring review, use `npm run status -- <video-folder>`. Label the token totals as worker usage.
-- On script approval, use `npm run approve -- <video-folder> --script --background`. For a rewrite, record the requested change in `brief.md` and use `npm run revise -- <video-folder> --background`.
-- For manual repair after reviewing the video, use `npm run repair -- <video-folder> --<stage> "issue description" --background`. Valid stages: `--scriptor`, `--storyboarder`, `--audio`, `--animator`.
-- For animator revision with detailed instructions, write to `brief.md` and use `npm run revise -- <video-folder> --animator --background`.
+- On script approval, use `npm run approve -- <video-folder> --script --background`.
+- For a rewrite, write changes to `brief.md` (use `## Scriptor`, `## Storyboarder`, `## Animator` sections as needed) and use `npm run revise -- <video-folder> --background`. This resets and re-runs scriptor → storyboarder → audio → animator. Each agent reads its section from brief.md.
+- For animator-only revision with detailed instructions, write to `brief.md` (`## Animator` section) and use `npm run revise -- <video-folder> --animator --background`. This resets and re-runs only animator.
+- For a quick fix to a single stage, use `npm run repair -- <video-folder> --<stage> "issue description" --background`. This resets and re-runs that stage and all downstream stages. The issue goes in the command — no brief.md needed. Valid stages: `--scriptor`, `--storyboarder`, `--audio`, `--animator`.
 - Run `npm run publish -- <video-folder> --background` only on a separate operator instruction. Deliver the package locally.
 - Deliver the finished MP4 from `export/video.mp4`. For direct terminal use, omitting `--background` runs the command in the foreground.
+
+## Command summary
+
+| Command | Resets | Input |
+|---------|--------|-------|
+| `npm run produce` | Nothing (continues from checkpoint) | — |
+| `npm run revise` | scriptor → animator | `brief.md` (all sections) |
+| `npm run revise --animator` | animator only | `brief.md` (`## Animator`) |
+| `npm run repair --<stage> "issue"` | that stage → downstream | Issue in command |
 
 ## Worker runs
 
