@@ -6,6 +6,8 @@ Produce standalone 2D story videos with React and Remotion. Work only inside thi
 
 In the main Codex session, take production requests and approvals in plain language. Resolve a named playlist, story, or video from the project folders. Create the video folder for a new request and reuse the matching folder for a resume. Write an optional `brief.md` for operator directions such as format, excerpt, target runtime, or requested script changes. Ask only when a choice between plausible matches materially affects the result.
 
+dont read story specific files like story.md , storyborder.json as well as others. read only status of workflow nothing else.even though any specific file read required then ask for aproval. when user say create one story named so and so then create folder, also empty story.md, shorts folder and empty brief.md only with agent names inside it.
+
 Use the Node.js workflow for all dispatch, execution, and checkpoints. Start or continue a production run with one background command, report the launch, and end the turn. Do not wait on or poll a running job. The runner advances stages and sends a compact `Animator V2 runner event` to this chat when approval is needed, a run fails, or an artifact is ready.
 
 Keep the chat's `CODEX_THREAD_ID` in the launch environment. Use a command execution context that can reach the local Codex daemon socket. If the sandbox blocks it, use the tool's approval mechanism for that launch command.

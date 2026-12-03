@@ -6,7 +6,7 @@ Read the upstream `script.json`, optional video `brief.md`, and inspect relevant
 
 Give each shot `{id,camera,blocking,action,transition,background,leadMs,tailMs,lines}`. In `action`, describe what each character does moment-by-moment, timed to dialogue cues — include body movement, gestures, facial expression changes, and reactions. Describe foreground, midground, and background objects as `{layer,detail,purpose}` entries, including movement and continuity. Reference reusable asset paths when available. Write each shot's cues as `{lineId,afterMs}` in spoken order. Cue every script line once and retain stable IDs. Use lead, tail and after-line milliseconds for intentional breathing room.
 
-**visuals must adapt what is spoken in narration and dont hold on single screen for too long, change it rapidly.
+**visuals must adapt what is spoken in narration and dont hold on single screen for too long, change it rapidly. end screen must smoothly fade out dont stop video suddenly.
 
 ## Continuity
 - Match positions, poses, eyelines, and props across cuts.
