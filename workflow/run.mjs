@@ -3,8 +3,8 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
-import { assert, hash, json, root, storyFolder, videoFolder, within, writeJson } from './files.mjs';
-import { finalVideoPath, legacyRenderMatches, outputs, production, repairableStages, validate } from './contracts.mjs';
+import { assert, folderFormat, hash, json, root, storyFolder, videoFolder, within, writeJson } from './files.mjs';
+import { boardFor, finalVideoPath, legacyRenderMatches, outputs, production, scriptFor, validate } from './contracts.mjs';
 
 const [command, argument, ...flags] = process.argv.slice(2);
 const background = flags.includes('--background');
@@ -13,6 +13,7 @@ const commandOptions = flags.filter((flag) => !['--background', '--detached-run'
 const [option] = commandOptions;
 let child;
 let interrupted = false;
+let activeStage = command;
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
@@ -80,14 +81,15 @@ function chatThread() {
   return thread && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(thread) ? thread : null;
 }
 
-function notifyChat(video, { status, artifact }) {
+function notifyChat(video, { artifact, thumbnail, ...event }) {
   const thread = chatThread();
   if (!thread) {
     console.log('No Codex thread for notification. The result is available via status.');
     return;
   }
   const message = 'Animator V2 runner event\n' + JSON.stringify({
-    status, video: path.relative(root, video), path: path.relative(root, within(video, artifact)),
+    ...event, video: path.relative(root, video), path: path.relative(root, within(video, artifact)),
+    ...(thumbnail ? { thumbnail: path.relative(root, within(video, thumbnail)) } : {}),
   });
   const env = { ...process.env };
   delete env.ELEVENLABS_API_KEY;
@@ -96,16 +98,6 @@ function notifyChat(video, { status, artifact }) {
   if (result.error || result.status !== 0) {
     console.error('Could not queue the chat notification. The result is available via status.');
   }
-}
-
-function runResult(state) {
-  if (state.gate?.kind === 'script') return { status: 'script_approval', artifact: 'script.json' };
-  return { status: 'completed', artifact: finalVideoPath };
-}
-
-function priorArtifact(stage, video) {
-  const index = production.indexOf(stage);
-  return index > 0 ? within(video, outputs[production[index - 1]]) : undefined;
 }
 
 function agentSettings(stage) {
@@ -143,7 +135,7 @@ function showTotals(video) {
   for (const entry of fs.readdirSync(attempts, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const [stage] = entry.name.split('-');
-    if (!Object.hasOwn(outputs, stage)) continue;
+    if (!Object.hasOwn(outputs, stage) || !fs.existsSync(within(attempts, entry.name + '/worker.log'))) continue;
     const report = within(attempts, entry.name + '/usage.json');
     const usage = fs.existsSync(report) ? json(report).usage : null;
     if (!usage) {
@@ -186,12 +178,16 @@ function runProcess(executable, args, env, log, onEvent) {
   });
 }
 
-function runRender(video, log, thumbnail = false) {
+async function runRender(video, log, thumbnail = false) {
   const args = [within(root, 'workflow/render.mjs'), video];
   if (thumbnail) args.push('--thumbnail');
   const env = { ...process.env };
   delete env.ELEVENLABS_API_KEY;
-  return runProcess(process.execPath, args, env, log);
+  try {
+    await runProcess(process.execPath, args, env, log);
+  } catch (error) {
+    throw new Error((thumbnail ? 'Thumbnail' : 'Video') + ' render failed: ' + error.message);
+  }
 }
 
 async function refreshLegacyExport(video) {
@@ -212,34 +208,38 @@ async function refreshLegacyExport(video) {
   }
 }
 
-async function dispatch(stage, video, checkpoint, save) {
+async function dispatch(stage, video, entry, save, accept) {
   const { model, reasoningEffort } = agentSettings(stage);
   const id = randomUUID();
   const attempt = within(video, '.attempt/' + stage + '-' + id);
   fs.mkdirSync(attempt, { recursive: true });
   const result = path.join(attempt, 'result.json');
   const failure = path.join(attempt, 'failure.json');
-  const output = outputs[stage];
-  const previous = priorArtifact(stage, video);
-  const repair = checkpoint.repair;
-  const revisionBrief = repair?.brief && stage === 'animator'
-    ? within(video, repair.brief) : undefined;
-  const repairPath = repair && repair.stage === stage
-    ? within(video, repair.path) : undefined;
+  const job = entry.job;
+  const staged = ['scriptor', 'storyboarder'].includes(stage);
+  const output = staged ? path.relative(video, path.join(attempt, 'candidate.json')) : outputs[stage];
+  const context = job ? {
+    mode: job.mode,
+    format: stage === 'scriptor' ? folderFormat(video) : undefined,
+    instruction: job.instruction,
+    affectedSceneIds: job.sceneIds,
+    changedLineIds: job.lineIds,
+  } : undefined;
+  if (stage === 'storyboarder' && job.mode === 'revise') {
+    const board = json(within(video, 'storyboard.json'));
+    context.sceneIndex = board.scenes.map(({ id, objective, shots }) => ({ id, objective,
+      shots: shots.map((shot) => shot.id),
+    }));
+  }
   const prompt = fs.readFileSync(within(root, 'agents/' + stage + '.md'), 'utf8') +
     '\nVideo folder: ' + video + '\nExpected output relative to video folder: ' + output +
-    (previous ? '\nUpstream artifact: ' + previous : '') +
-    (repairPath ? (repair.path === 'brief.md' ? '\nApproved revision brief: ' :
-      '\nApproved repair report: ') + repairPath : '') +
-    (revisionBrief ? '\nApproved revision brief: ' + revisionBrief : '') +
+    (context ? '\nStage context: ' + JSON.stringify(context) : '') +
     '\nIf blocked, write a short report at ' + failure +
     ' and return its path relative to the video folder with status failed.';
 
-  const entry = checkpoint.stages[stage] ?? {};
   entry.status = 'in_progress';
   entry.attempt = (entry.attempt ?? 0) + 1;
   delete entry.path;
-  checkpoint.stages[stage] = entry;
   save();
   console.log('Running ' + stage + ' (attempt ' + entry.attempt + ')');
 
@@ -251,19 +251,13 @@ async function dispatch(stage, video, checkpoint, save) {
     const args = [
       'exec', '--ephemeral', '-C', root, '--sandbox', 'workspace-write',
       '--json', '--model', model, '-c', 'model_reasoning_effort=' + JSON.stringify(reasoningEffort),
-      '-c', 'approval_policy="never"', '-c',
-      'web_search="' + (stage === 'publisher' ? 'live' : 'disabled') + '"',
+      '-c', 'approval_policy="never"', '-c', 'web_search="disabled"',
       '--output-schema', within(root, 'workflow/result.schema.json'),
       '--output-last-message', result, prompt,
     ];
-    if (stage === 'audio') {
-      args.splice(4, 0, '-c', 'sandbox_workspace_write.network_access=true',
-        '-c', 'shell_environment_policy.ignore_default_excludes=true',
-        '-c', 'shell_environment_policy.include_only=["PATH","HOME","TMPDIR","TMP","TEMP","LANG","LC_*","TERM","ELEVENLABS_API_KEY"]');
-    }
     const env = { ...process.env };
     delete env.CODEX_THREAD_ID;
-    if (stage !== 'audio') delete env.ELEVENLABS_API_KEY;
+    delete env.ELEVENLABS_API_KEY;
     await runProcess('codex', args, env, log, (event) => {
       usage = tokenCounts(event) ?? usage;
     });
@@ -276,14 +270,7 @@ async function dispatch(stage, video, checkpoint, save) {
     }
     assert(answer.status === 'completed' && within(video, answer.path) === within(video, output),
       'Worker did not return the expected output path');
-    if (stage === 'animator' || stage === 'publisher') {
-      await runRender(video, log, stage === 'publisher');
-    }
-    const artifact = validate(stage, video);
-    entry.status = 'completed';
-    entry.path = output;
-    save();
-    return artifact;
+    return await accept(output, log);
   } catch (error) {
     if (!reportedFailure) writeJson(failure, { issue: error.message });
     entry.status = 'failed';
@@ -303,87 +290,12 @@ async function dispatch(stage, video, checkpoint, save) {
   }
 }
 
-function resetFrom(checkpoint, stage) {
-  for (const name of production.slice(production.indexOf(stage))) {
-    const entry = checkpoint.stages[name];
-    if (entry) checkpoint.stages[name] = { status: 'pending', attempt: entry.attempt };
-  }
-  delete checkpoint.gate;
-}
-
-function showGate(video, gate) {
-  if (gate.kind === 'script') {
-    const script = validate('scriptor', video);
-    console.log(
-      'Script approval required\nHook: ' + script.lines[0].text +
-      '\nEstimated runtime: ' + (script.estimatedDurationMs / 1000).toFixed(1) + ' seconds\n' +
-      within(video, 'script.json'),
-    );
-    console.log('Approve with npm run approve -- ' + JSON.stringify(path.relative(root, video)) +
-      ' --script');
-    return;
-  }
-}
-
-async function produce(video, state, save) {
-  if (state.gate) {
-    showGate(video, state.gate);
-    return;
-  }
-  for (const stage of production) {
-    assert(!interrupted, 'Interrupted');
-    const completed = state.stages[stage]?.status === 'completed';
-    const directlyRepairing = state.repair?.stage === stage;
-    let artifact;
-    let refreshExport = false;
-    if (completed || (stage === 'audio' && !directlyRepairing)) {
-      try {
-        refreshExport = stage === 'animator' && legacyRenderMatches(video);
-        if (!refreshExport) artifact = validate(stage, video);
-      } catch {
-        if (completed) resetFrom(state, stage);
-      }
-    }
-    if (refreshExport) {
-      save();
-      artifact = await refreshLegacyExport(video);
-    }
-    if (stage === 'scriptor' && artifact && state.approvedScript !== hash(artifact)) {
-      resetFrom(state, stage);
-      state.stages.scriptor = {
-        status: 'completed', path: outputs.scriptor,
-        attempt: state.stages.scriptor?.attempt
-      };
-    }
-    if (!artifact) {
-      const work = () => dispatch(stage, video, state, save);
-      artifact = stage === 'scriptor' ? await withLock(storyFolder(video), work) : await work();
-    } else if (!completed) {
-      state.stages[stage] = {
-        status: 'completed', path: outputs[stage],
-        attempt: state.stages[stage]?.attempt ?? 0
-      };
-      save();
-    }
-
-    if (stage === 'scriptor' && state.approvedScript !== hash(artifact)) {
-      state.gate = { kind: 'script', hash: hash(artifact) };
-      save();
-      showGate(video, state.gate);
-      return;
-    }
-  }
-  delete state.repair;
-  save();
-  console.log(within(video, finalVideoPath));
-}
-
 async function main() {
-  assert(['produce', 'status', 'approve', 'revise', 'repair', 'publish'].includes(command), 'Unknown command');
+  assert([...production, 'status', 'approve', 'publish'].includes(command), 'Unknown command');
   assert(!background || !detached, 'Choose one launch mode');
   assert(!detached || process.connected, 'Detached runs must be launched by the runner');
-  assert(commandOptions.length <= Number(['approve', 'revise', 'repair'].includes(command)),
-    'Unexpected command option');
+  const maxOptions = Number([...production, 'approve'].includes(command));
+  assert(commandOptions.length <= maxOptions, 'Unexpected command option');
   assert(command !== 'status' || (!background && !detached), 'Status runs in the foreground');
   const video = videoFolder(argument);
   if (background) {
@@ -398,8 +310,11 @@ async function main() {
     for (const [stage, entry] of Object.entries(state.stages)) {
       console.log(stage + ' ' + entry.status + (entry.path ? ' ' + entry.path : ''));
     }
-    if (state.gate) showGate(video, state.gate);
-    else if (fs.existsSync(failureFile)) console.log('Last background run failed. ' + json(failureFile).issue);
+    if (fs.existsSync(failureFile)) console.log('Last background run failed. ' + json(failureFile).issue);
+    else if (state.gate) {
+      const { hook, runtimeMs } = approvalEvent(state.gate, video);
+      console.log('Script approval required\nHook: ' + hook + '\nEstimated runtime: ' + (runtimeMs / 1000).toFixed(1) + ' seconds');
+    }
     else if (production.every((stage) => state.stages[stage]?.status === 'completed') &&
       fs.existsSync(within(video, finalVideoPath))) console.log(within(video, finalVideoPath));
     showTotals(video);
@@ -416,81 +331,313 @@ async function main() {
       }
       try {
         fs.rmSync(failureFile, { force: true });
-        return await runCommand(video, file, read());
+        const result = await runCommand(video, file, read());
+        console.log(JSON.stringify(result));
+        return result;
       } catch (error) {
         if (started) {
           const issue = error.message.split('\n')[0].slice(0, 400);
-          writeJson(failureFile, { issue });
-          event = { status: 'failed', artifact: path.relative(video, failureFile) };
+          writeJson(failureFile, { stage: activeStage, issue });
+          event = { status: 'failed', stage: activeStage, issue, artifact: path.relative(video, failureFile) };
         }
         throw error;
       }
     });
   } finally {
     if (started && event) notifyChat(video, event);
-    showTotals(video);
   }
+}
+
+function existing(video, relative) {
+  const file = within(video, relative);
+  return fs.existsSync(file) ? json(file) : undefined;
+}
+
+function instructions(video, file, stage) {
+  const absolute = within(video, file);
+  if (!fs.existsSync(absolute)) return undefined;
+  let matching = false;
+  const lines = [];
+  for (const line of fs.readFileSync(absolute, 'utf8').split(/\r?\n/)) {
+    const heading = line.match(/^##[ \t]+(.+?)\s*#*\s*$/);
+    if (heading) {
+      if (matching) break;
+      matching = heading[1].toLowerCase() === stage;
+    } else if (matching) {
+      lines.push(line);
+    }
+  }
+  return lines.join('\n').trim() || undefined;
+}
+
+function changedIds(before, after) {
+  const previous = new Map((before ?? []).map((item) => [item.id, hash(item)]));
+  const current = new Map((after ?? []).map((item) => [item.id, hash(item)]));
+  return [...new Set([...previous.keys(), ...current.keys()])]
+    .filter((id) => previous.get(id) !== current.get(id));
+}
+
+function setJob(state, stage, job) {
+  const previous = state.stages[stage];
+  state.stages[stage] = { status: 'pending', attempt: previous?.attempt, job };
+  return state.stages[stage];
+}
+
+function complete(entry, stage) {
+  entry.status = 'completed';
+  entry.path = outputs[stage];
+  delete entry.job;
+  delete entry.render;
+}
+
+function approvedScript(video, state) {
+  const script = scriptFor(video);
+  assert(!state.stages.scriptor?.job && !state.gate && state.approvedScript === hash(script),
+    'Approve the current script first');
+  return script;
+}
+
+function currentOutput(stage, video, state) {
+  if (state.stages[stage]?.job) return false;
+  try {
+    validate(stage, video);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function approvalEvent(gate, video) {
+  const script = gate.hook === undefined ? scriptFor(video) : undefined;
+  return { status: 'script_approval', stage: 'scriptor', artifact: 'script.json',
+    hook: gate.hook ?? script.lines[0].text, runtimeMs: gate.runtimeMs ?? script.estimatedDurationMs };
+}
+
+function nextEvent(stage, artifact, next) {
+  return { status: next ? 'stage_completed' : 'completed', stage, artifact,
+    ...(next ? { next } : {}) };
+}
+
+function planAnimator(video, state, sceneIds, instruction) {
+  if (!fs.existsSync(within(video, 'animation/render.json')) && state.stages.animator?.status !== 'completed') return;
+  const existingJob = state.stages.animator?.job;
+  const combined = [...new Set([...(existingJob?.sceneIds ?? []), ...sceneIds])];
+  const entry = setJob(state, 'animator', { mode: 'revise',
+    instruction: [existingJob?.instruction, instruction].filter(Boolean).join(' '),
+    sceneIds: existingJob && !existingJob.sceneIds ? undefined : combined,
+  });
+  if (entry.job.sceneIds?.length === 0) entry.render = true;
+}
+
+function patchedBoard(video, previous, patch, script) {
+  assert(Array.isArray(patch.scenes) && patch.scenes.every((scene) => typeof scene?.id === 'string'),
+    'Return a scenes array containing the changed scenes');
+  const replacements = new Map(patch.scenes.map((scene) => [scene.id, scene]));
+  assert(replacements.size === patch.scenes.length, 'Duplicate revised scene IDs');
+  const byId = new Map(previous.scenes.map((scene) => [scene.id, scene]));
+  for (const [id, scene] of replacements) byId.set(id, scene);
+  const order = patch.sceneOrder ?? [...byId.keys()];
+  assert(Array.isArray(order) && new Set(order).size === order.length && order.every((id) => byId.has(id)) &&
+    [...replacements.keys()].every((id) => order.includes(id)), 'Invalid revised scene order');
+  return boardFor(video, script, { ...previous, scriptHash: hash(script), scenes: order.map((id) => byId.get(id)) });
+}
+
+function withStageLog(video, stage, work) {
+  const attempts = within(video, '.attempt');
+  fs.mkdirSync(attempts, { recursive: true });
+  const folder = fs.mkdtempSync(path.join(attempts, 'tool-' + stage + '-'));
+  const file = path.join(folder, 'tool.log');
+  const fd = fs.openSync(file, 'w');
+  return Promise.resolve().then(() => work(fd, file)).catch((error) => {
+    throw new Error(error.message + '\nTool log: ' + file);
+  }).finally(() => {
+    child = undefined;
+    fs.closeSync(fd);
+  });
+}
+
+async function generateAudio(video, log, file) {
+  const env = { ...process.env };
+  const localEnv = within(root, '.env');
+  const args = fs.existsSync(localEnv) ? ['--env-file=' + localEnv] : [];
+  args.push(within(root, 'workflow/audio.mjs'), video);
+  try {
+    await runProcess(process.execPath, args, env, log);
+  } catch (error) {
+    const issue = fs.readFileSync(file, 'utf8').trim().split('\n').at(-1);
+    throw new Error(issue || error.message);
+  }
+  validate('audio', video);
+}
+
+async function runStage(video, state, save, stage, mode) {
+  assert(!interrupted, 'Interrupted');
+  activeStage = stage;
+  const script = stage === 'scriptor' ? undefined : approvedScript(video, state);
+  if (['audio', 'animator'].includes(stage)) {
+    assert(!state.stages.storyboarder?.job, 'Finish the pending storyboarder stage first');
+    boardFor(video, script);
+  }
+  if (stage === 'animator') {
+    assert(!state.stages.audio?.job, 'Finish the pending audio stage first');
+    validate('audio', video);
+  }
+
+  let entry = state.stages[stage];
+  if (mode === 'revise') {
+    assert(stage !== 'audio', 'Use audio create to sync recordings');
+    const instruction = instructions(video, 'revise.md', stage);
+    assert(instruction, 'Add a ## ' + stage + ' section with instructions in revise.md');
+    const artifact = stage === 'animator' ? 'animation/render.json' : outputs[stage];
+    assert(fs.existsSync(within(video, artifact)), 'Create the ' + stage + ' artifact first');
+    const planned = entry?.job;
+    entry = setJob(state, stage, { mode,
+      instruction: [planned?.instruction, planned?.sceneIds?.length &&
+        'Also apply the pending upstream changes to scenes ' + planned.sceneIds.join(', ') + '.', instruction]
+        .filter(Boolean).join(' '),
+      lineIds: planned?.lineIds,
+    });
+    save();
+  } else if (!entry?.job && !currentOutput(stage, video, state)) {
+    const hasBoard = stage === 'storyboarder' && fs.existsSync(within(video, 'storyboard.json'));
+    const hasAnimation = stage === 'animator' && fs.existsSync(within(video, 'animation/render.json'));
+    const job = hasBoard || hasAnimation
+      ? { mode: 'revise', instruction: 'Update existing work to match the current upstream artifacts.' }
+      : { mode: 'create', instruction: stage === 'audio' ? undefined : instructions(video, 'brief.md', stage) };
+    if (hasAnimation && legacyRenderMatches(video)) {
+      await refreshLegacyExport(video);
+    } else {
+      entry = setJob(state, stage, job);
+      save();
+    }
+  }
+
+  if (entry?.job) {
+    if (stage === 'audio') {
+      const before = existing(video, 'audio/timeline.json');
+      entry.status = 'in_progress';
+      entry.attempt = (entry.attempt ?? 0) + 1;
+      save();
+      try {
+        await withStageLog(video, stage, (log, file) => generateAudio(video, log, file));
+        const after = existing(video, 'audio/timeline.json');
+        const scenes = changedIds(before?.scenes, after.scenes);
+        if (scenes.length) planAnimator(video, state, scenes, 'Update animation for the changed audio or timing.');
+        complete(entry, stage);
+        save();
+      } catch (error) {
+        entry.status = 'failed';
+        save();
+        throw error;
+      }
+    } else if (stage === 'animator' && entry.render) {
+      try {
+        await withStageLog(video, stage, (log) => runRender(video, log));
+        validate(stage, video);
+        complete(entry, stage);
+        save();
+      } catch (error) {
+        entry.status = 'failed';
+        save();
+        throw error;
+      }
+    } else {
+      const previous = stage === 'animator' ? undefined : existing(video, outputs[stage]);
+      const accept = async (output, log) => {
+        if (stage === 'scriptor') {
+          const updated = scriptFor(video, json(within(video, output)));
+          writeJson(within(video, outputs[stage]), updated);
+          if (state.approvedScript !== hash(updated)) {
+            state.gate = { kind: 'script', hash: hash(updated), hook: updated.lines[0].text.slice(0, 400),
+              runtimeMs: updated.estimatedDurationMs };
+            const board = existing(video, 'storyboard.json');
+            if (board && board.scriptHash !== hash(updated)) {
+              const lineIds = changedIds(previous?.lines, updated.lines);
+              const changedCast = changedIds(previous?.cast, updated.cast).length > 0;
+              const sceneIds = board.scenes.filter((scene) => changedCast || previous?.format !== updated.format ||
+                scene.shots.some((shot) => shot.lines.some(({ lineId }) => lineIds.includes(lineId))))
+                .map(({ id }) => id);
+              setJob(state, 'storyboarder', { mode: 'revise', lineIds, sceneIds,
+                instruction: 'Bring the existing board into line with the approved script. Preserve unaffected scenes and shots.' });
+              if (sceneIds.length) planAnimator(video, state, sceneIds, 'Reflect the approved script changes.');
+            }
+          } else {
+            delete state.gate;
+          }
+        } else if (stage === 'storyboarder') {
+          const candidate = json(within(video, output));
+          const updated = entry.job.mode === 'create' ? boardFor(video, script, candidate) :
+            patchedBoard(video, previous, candidate, script);
+          writeJson(within(video, outputs[stage]), updated);
+          if (!previous || hash(previous) !== hash(updated)) {
+            if (!state.stages.audio?.job && !currentOutput('audio', video, state)) {
+              setJob(state, 'audio', { mode: 'create' });
+            }
+            const changed = new Set(changedIds(previous?.scenes, updated.scenes));
+            const scenes = updated.scenes.filter(({ id }) => changed.has(id)).map(({ id }) => id);
+            planAnimator(video, state, scenes, 'Implement the changed storyboard scenes.');
+          }
+        } else {
+          entry.render = true;
+          save();
+          await runRender(video, log);
+          validate(stage, video);
+        }
+        complete(entry, stage);
+        save();
+      };
+      const work = () => dispatch(stage, video, entry, save, accept);
+      if (stage === 'scriptor') await withLock(storyFolder(video), work);
+      else await work();
+    }
+  } else if (entry?.status !== 'completed') {
+    entry = state.stages[stage] = { attempt: entry?.attempt };
+    complete(entry, stage);
+    save();
+  }
+
+  if (stage === 'scriptor') {
+    const current = scriptFor(video);
+    if (state.approvedScript !== hash(current)) {
+      state.gate = { kind: 'script', hash: hash(current), hook: current.lines[0].text.slice(0, 400),
+        runtimeMs: current.estimatedDurationMs };
+      save();
+      return approvalEvent(state.gate, video);
+    }
+  }
+  const next = production.slice(production.indexOf(stage) + 1)
+    .find((candidate) => !currentOutput(candidate, video, state));
+  return nextEvent(stage, next ? outputs[stage] : finalVideoPath, next);
 }
 
 async function runCommand(video, file, state) {
   const save = () => writeJson(file, state);
   if (command === 'publish') {
-    await dispatch('publisher', video, state, save);
-    console.log(within(video, 'publish'));
-    return { status: 'package_ready', artifact: 'publish' };
-  }
-  if (command === 'repair') {
-    const stageMatch = option?.match(/^--(\w+)$/)?.[1];
-    assert(stageMatch && repairableStages.includes(stageMatch),
-      'Specify stage: --scriptor, --storyboarder, --audio, or --animator');
-    assert(production.every((stage) => state.stages[stage]?.status === 'completed') ||
-      (stageMatch === 'scriptor' && state.approvedScript),
-      'Complete at least one production run before repair');
-    const report = '.attempt/manual-repair-' + randomUUID() + '.json';
-    const issueArg = flags.find((f) => !f.startsWith('--'));
-    writeJson(within(video, report), {
-      stage: stageMatch,
-      issue: issueArg || 'Manual repair requested',
+    const thumbnail = 'publish/thumbnail.png';
+    const entry = setJob(state, 'publisher', { mode: 'create', instruction: instructions(video, 'brief.md', 'publisher') });
+    await dispatch('publisher', video, entry, save, async (_output, log) => {
+      validate('publisher', video);
+      await runRender(video, log, true);
+      const image = fs.statSync(within(video, thumbnail), { throwIfNoEntry: false });
+      assert(image?.isFile() && image.size > 0, 'Missing rendered thumbnail');
+      complete(entry, 'publisher');
+      save();
     });
-    resetFrom(state, stageMatch);
-    state.repair = { stage: stageMatch, path: report };
-    save();
-  }
-  if (command === 'revise') {
-    if (option === '--animator') {
-      assert((!state.gate || state.gate.kind === 'repair') &&
-        production.every((stage) => state.stages[stage]?.status === 'completed'),
-        'Animator revision requires completed stages and an approved script');
-      assert(fs.existsSync(within(video, 'brief.md')), 'Write the animator revision in brief.md');
-      resetFrom(state, 'animator');
-      state.repair = { stage: 'animator', path: 'brief.md' };
-    } else {
-      assert(!option, 'Unexpected revision option');
-      assert(state.gate?.kind === 'script', 'Revise is available during script review');
-      resetFrom(state, 'scriptor');
-      delete state.approvedScript;
-    }
-    save();
+    return { status: 'package_ready', stage: 'publisher', artifact: outputs.publisher, thumbnail };
   }
   if (command === 'approve') {
-    const gate = state.gate;
-    assert(gate, 'No approval is pending');
-    assert(gate.kind === 'script', 'Only script approval is supported');
-    assert(option === '--script', 'Use --script to approve the script');
-    assert(hash(validate('scriptor', video)) === gate.hash,
-      'Script changed after review. Run produce to review it again.');
-    state.approvedScript = gate.hash;
+    assert(option === '--script' && state.gate?.kind === 'script' && !state.stages.scriptor?.job,
+      'No completed script is awaiting approval');
+    assert(hash(scriptFor(video)) === state.gate.hash, 'Script changed after review. Run scriptor create to review it again.');
+    state.approvedScript = state.gate.hash;
     delete state.gate;
     save();
-  } else if (state.gate?.kind === 'script') {
-    const reviewed = hash(validate('scriptor', video));
-    if (reviewed !== state.gate.hash) {
-      state.gate.hash = reviewed;
-      save();
-    }
+    const next = production.slice(1).find((stage) => !currentOutput(stage, video, state));
+    return nextEvent('scriptor', next ? 'script.json' : finalVideoPath, next);
   }
-  await produce(video, state, save);
-  return runResult(state);
+  const mode = option ?? 'create';
+  assert(['create', 'revise'].includes(mode), 'Use create or revise');
+  return runStage(video, state, save, command, mode);
 }
 
 main().catch((error) => {

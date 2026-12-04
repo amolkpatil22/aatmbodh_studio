@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { audioFor, audioInput, validWordTimings } from './contracts.mjs';
 import { assert, fileHash, hash, json, videoFolder, within, writeJson } from './files.mjs';
 
-const [argument, repairPath] = process.argv.slice(2);
+const [argument] = process.argv.slice(2);
 
 function probe(file) {
   const result = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration',
@@ -88,16 +88,24 @@ function charactersToWords(characters, startTimes, endTimes, durationMs) {
   return words;
 }
 
-async function recording(video, line, modelId, force, performance = line.text) {
+async function recording(video, line, modelId) {
   const base = 'audio/clips/' + line.id;
   const recordFile = within(video, base + '.json');
-  const inputHash = hash({ line, modelId });
+  const inputHash = hash({ text: line.text, voiceId: line.voiceId, modelId });
   const old = fs.existsSync(recordFile) ? json(recordFile) : null;
-  let file = base + '-' + hash([inputHash, force]).slice(0, 16) + '.mp3';
-  if (old?.inputHash === inputHash && (!force || old.force === force) && typeof old.file === 'string') {
+  let file = base + '-' + hash([inputHash, null]).slice(0, 16) + '.mp3';
+  const legacyHash = hash({ line, modelId });
+  const sameInput = old?.inputHash === inputHash || (!old?.force && old?.inputHash === legacyHash);
+  if (sameInput && typeof old.file === 'string') {
     const cached = within(video, old.file);
     if (fs.existsSync(cached) && fileHash(cached) === old.contentHash) {
-      if (validWordTimings(old.words, old.durationMs)) return old;
+      if (validWordTimings(old.words, old.durationMs)) {
+        if (old.inputHash !== inputHash) {
+          old.inputHash = inputHash;
+          writeJson(recordFile, old);
+        }
+        return old;
+      }
       file = old.file;
     }
   }
@@ -108,7 +116,7 @@ async function recording(video, line, modelId, force, performance = line.text) {
   fs.mkdirSync(path.dirname(absolute), { recursive: true });
 
   const response = await request('text-to-speech/' + encodeURIComponent(line.voiceId) +
-    '/with-timestamps?output_format=mp3_44100_128', { text: performance, model_id: modelId }, key);
+    '/with-timestamps?output_format=mp3_44100_128', { text: line.text, model_id: modelId }, key);
   const result = await response.json();
   assert(result.audio_base64, 'No audio returned for ' + line.id);
 
@@ -132,7 +140,7 @@ async function recording(video, line, modelId, force, performance = line.text) {
   );
   assert(validWordTimings(words, durationMs), 'Unusable timing for ' + line.id);
 
-  const clip = { inputHash, force, file, contentHash: fileHash(absolute), durationMs, words };
+  const clip = { inputHash, file, contentHash: fileHash(absolute), durationMs, words };
   writeJson(recordFile, clip);
   return clip;
 }
@@ -141,7 +149,6 @@ async function main() {
   const video = videoFolder(argument);
   const input = audioInput(video);
   assert(input.modelId, 'Configure the ElevenLabs model ID');
-  const repair = repairPath ? json(within(video, path.relative(video, path.resolve(repairPath)))) : null;
   const inputHash = hash(input);
   const timeline = { inputHash, scenes: [] };
 
@@ -153,10 +160,7 @@ async function main() {
       time += shot.leadMs;
       for (const cue of shot.lines) {
         const line = input.lines.find((candidate) => candidate.id === cue.lineId);
-        const affected = repair && (!repair.sceneId || repair.sceneId === scene.id) &&
-          (!repair.lineId || repair.lineId === line.id);
-        const clip = await recording(video, line, input.modelId, affected ? repairPath : null,
-          affected ? repair.text : undefined);
+        const clip = await recording(video, line, input.modelId);
         const clock = { lineId: line.id, speakerId: line.speakerId };
         entry.clips.push({
           ...clock, file: clip.file, contentHash: clip.contentHash,

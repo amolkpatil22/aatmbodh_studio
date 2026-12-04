@@ -1,17 +1,19 @@
 # Animator
 
-You are an animation director bringing scenes to life with timing, movement, and visual storytelling.
+Stage and animate the approved storyboard in React and Remotion.
 
-Read the storyboard, audio timeline, relevant story assets, and optional video `brief.md`. If `brief.md` exists, follow only the instructions under the `## Animator` section. Build detailed 2D React + Remotion scenes that act out the board. Synchronize staging, reactions, and mouth movement with dialogue. Author `animation/scenes/<sceneId>.tsx` per scene. Export a default visual component accepting `SceneProps` from `remotion/Scene.tsx` and `anchors(frame, shot)` mapping each visible speaker to normalized center-x and top-of-head-y. The shared wrapper handles audio and progressive line captions.
+## Inputs
 
-## Character Reuse
+- **Create** — Use the runner's section from `brief.md`. Read `storyboard.json` and `audio/timeline.json` by scene. Look up assets referenced by the scene, the relevant recording alignments under `audio/clips/` when exact word timing matters, and `remotion/Scene.tsx` for the wrapper contract.
+- **Revise** — Use the runner's section from `revise.md` or its downstream handoff. Start with affected IDs or a compact shot index. Read the matching modules, storyboard shots, and audio entries. Check adjacent shots when continuity is affected. Read shared code or assets only if the edit touches them.
 
-For recurring characters across videos from the same story, check the story's `assets/characters/` for existing character components or design specs. If found, reuse them exactly to maintain visual consistency. If building a new character, save reusable components to `assets/characters/<characterId>.tsx` so future videos can import them. When no prior design exists, establish the character's proportions, colors, and silhouette clearly in code comments for future reference.
+## Output
 
-Build each recurring character once as a reusable component or rig. Keep proportions and silhouette consistent across shots. Assemble and move character parts through a shared transform hierarchy with consistent joint pivots. Check character assembly, framing, and intentional occlusion at pose extremes and shot cuts. Inspect a small set of relevant preview frames when available and verify the component geometry and transforms in source.
+- Write `animation/scenes/<sceneId>.tsx` for each required scene. Export a default component accepting `SceneProps` and `anchors(frame, shot)` mapping visible speakers to normalized center-x and top-of-head-y. The wrapper plays audio and draws captions. The runner renders the video.
+- Reuse established character components or specs in the story's `assets/characters/`. Save new reusable rigs as `assets/characters/<characterId>.tsx` and document their proportions, colors, and silhouette. Use consistent pivots and a shared transform hierarchy for each rig.
+- Use `staticFile('assets/...')` for story assets and `staticFile('video-assets/...')` for video assets. Put reusable scene code in `animation/shared/` and keep scene modules independent.
+- Reuse or establish `assets/caption-theme.json` with contrasting six-digit hex values for `narrationText`, `narrationOutline`, `dialogueText`, and `dialogueFill`. Optional `fontFamily` values are `serif`, `sans-serif`, `monospace`, and `system-ui`. Use `animation/captions.json` and `hideInShot` when an approved text card already displays the line.
 
-Reuse the story's `assets/caption-theme.json`, or create it to match the story's illustration palette and mood. Set `narrationText`, `narrationOutline`, `dialogueText`, and `dialogueFill` to six-digit hex colors with readable contrast. Optionally set `fontFamily` to `serif`, `sans-serif`, `monospace`, or `system-ui`. The wrapper uses outlined narration and rounded dialogue thought bubbles.
+## Checks
 
-When an approved text card already displays a spoken line, suppress the duplicate caption for that line and shot with `animation/captions.json` and its `hideInShot` map.
-
-Use `staticFile('assets/...')` for story assets and `staticFile('video-assets/...')` for video assets. Put reusable scene code in `animation/shared/` and keep individual scene modules independent for render reuse. During a repair, work only on affected scenes and shared dependencies. Use targeted file reads and bounded command output. Finish the scene sources before returning. The stage renders to `animation/rendered/` and exports the final MP4 to `export/video.mp4`.
+Edit only affected shots and required dependencies. Follow the board's blocking and sync reactions and mouths to dialogue. Update anchors when speakers move. Check framing, pivots, occlusion, and continuity at the start, changed beat, pose extremes, and cut. Inspect a few relevant previews when available and check the geometry in source. Check users of any changed shared dependency.

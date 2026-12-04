@@ -1,7 +1,6 @@
 {
   "scriptor": {"model": "gpt-6.2-sol", "reasoningEffort": "medium"},
   "storyboarder": {"model": "gpt-6.2-sol", "reasoningEffort": "medium"},
-  "audio": {"model": "gpt-6.2-sol", "reasoningEffort": "low"},
   "animator": {"model": "gpt-6.2-sol", "reasoningEffort": "low"},
   "publisher": {"model": "gpt-6.2-sol", "reasoningEffort": "low"}
 }

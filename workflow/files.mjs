@@ -49,17 +49,24 @@ export function within(base, relative) {
 }
 
 export function videoFolder(argument) {
-  assert(argument, 'Supply playlists/<playlist>/<story>/videos/<video>');
+  const expected = 'Supply playlists/<playlist>/<story>/ followed by short, video, or videos/<name>';
+  assert(argument, expected);
   const relative = path.relative(root, path.resolve(argument));
-  assert(/^playlists\/[^/]+\/[^/]+\/videos\/[^/]+$/.test(relative),
-    'Expected playlists/<playlist>/<story>/videos/<video>');
+  assert(/^playlists\/[^/]+\/[^/]+\/(?:short|video|videos\/[^/]+)$/.test(relative), expected);
   const video = within(root, relative);
   assert(fs.statSync(video, {throwIfNoEntry: false})?.isDirectory(), 'Video folder does not exist');
   return video;
 }
 
+export function folderFormat(video) {
+  const parts = path.relative(root, video).split(path.sep);
+  if (parts.length !== 4) return undefined;
+  if (parts[3] === 'short') return 'short';
+  if (parts[3] === 'video') return 'long';
+}
+
 export function storyFolder(video) {
-  return path.dirname(path.dirname(video));
+  return folderFormat(video) ? path.dirname(video) : path.dirname(path.dirname(video));
 }
 
 export const id = (value) => typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_-]*$/.test(value);

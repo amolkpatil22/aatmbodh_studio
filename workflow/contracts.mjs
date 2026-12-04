@@ -1,16 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { assert, fileHash, hash, id, json, ms, root, storyFolder, text, within } from './files.mjs';
+import { assert, fileHash, folderFormat, hash, id, json, ms, root, storyFolder, text, within } from './files.mjs';
 
 export const production = ['scriptor', 'storyboarder', 'audio', 'animator'];
-export const repairableStages = ['scriptor', 'storyboarder', 'audio', 'animator'];
 export const finalVideoPath = 'export/video.mp4';
 export const outputs = {
   scriptor: 'script.json',
   storyboarder: 'storyboard.json',
   audio: 'audio',
   animator: 'animation',
-  publisher: 'publish',
+  publisher: 'publish/metadata.md',
 };
 
 function unique(items, label) {
@@ -19,8 +18,7 @@ function unique(items, label) {
   assert(new Set(items.map((item) => item.id)).size === items.length, 'Duplicate ID in ' + label);
 }
 
-export function scriptFor(video) {
-  const script = json(within(video, 'script.json'));
+export function scriptFor(video, script = json(within(video, 'script.json'))) {
   const catalog = json(within(root, 'config/elevenlabs.json'));
   unique(script.cast, 'script cast');
   assert(script.cast[0].id === 'narrator' && script.cast[0].voiceSlot === 'narrator',
@@ -32,6 +30,8 @@ export function scriptFor(video) {
       'Fill and resolve the ElevenLabs voice ID for ' + member.id);
   }
   assert(['short', 'long'].includes(script.format), 'Specify short or long format');
+  const format = folderFormat(video);
+  assert(!format || script.format === format, 'Use script format ' + format + ' for this folder');
   assert(ms(script.estimatedDurationMs) && script.estimatedDurationMs > 0,
     'Script needs a runtime estimate');
   unique(script.lines, 'script lines');
@@ -56,8 +56,7 @@ export function captionThemeFor(video) {
   return { ...Object.fromEntries(fields.map((field) => [field, theme[field]])), fontFamily };
 }
 
-export function boardFor(video, script = scriptFor(video)) {
-  const board = json(within(video, 'storyboard.json'));
+export function boardFor(video, script = scriptFor(video), board = json(within(video, 'storyboard.json'))) {
   assert(board.script === 'script.json' && board.scriptHash === hash(script),
     'Storyboard must reference the current script');
   unique(board.scenes, 'scenes');
@@ -191,9 +190,18 @@ export function validate(stage, video) {
       return manifest;
     }
     case 'publisher': {
-      nonempty(within(video, 'publish/metadata.md'));
-      nonempty(within(video, 'publish/research.md'));
-      nonempty(within(video, 'publish/thumbnail.png'));
+      const file = within(video, outputs.publisher);
+      nonempty(file);
+      const [intro, title, titleText, description, descriptionText, hashtags, hashtagText, tags, tagText, ...extra] =
+        fs.readFileSync(file, 'utf8').split(/^## ([^\r\n]+)\r?\n/gm);
+      assert(intro.trim() === '' && title === 'Title' && description === 'Description' &&
+        hashtags === 'Hashtags' && tags === 'Tags' && !extra.length &&
+        [titleText, descriptionText, hashtagText, tagText].every(text),
+      'Metadata requires Title, Description, Hashtags, and Tags sections in order');
+      assert(hashtagText === hashtagText.toLowerCase() &&
+        hashtagText.trim().split(/\s+/u).every((tag) => /^#[\p{L}\p{M}\p{N}_]+$/u.test(tag)),
+      'Use space-separated lowercase hashtags');
+      assert(tagText.split(',').every(text), 'Use comma-separated tags');
       break;
     }
     default: throw new Error('Unknown stage ' + stage);

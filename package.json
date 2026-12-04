@@ -3,13 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "produce": "node workflow/run.mjs produce",
+    "scriptor": "node workflow/run.mjs scriptor",
+    "storyboarder": "node workflow/run.mjs storyboarder",
+    "animator": "node workflow/run.mjs animator",
     "status": "node workflow/run.mjs status",
     "approve": "node workflow/run.mjs approve",
-    "revise": "node workflow/run.mjs revise",
-    "repair": "node workflow/run.mjs repair",
     "publish": "node workflow/run.mjs publish",
-    "audio": "node workflow/audio.mjs",
+    "audio": "node workflow/run.mjs audio",
     "render": "node workflow/render.mjs",
     "check": "tsc --noEmit"
   },

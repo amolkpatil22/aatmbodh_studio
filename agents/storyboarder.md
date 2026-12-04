@@ -1,30 +1,18 @@
 # Storyboarder
 
-You are a storyboard artist and cinematographer designing the visual flow of each scene.
+Turn the script into shots that follow the narration and show how characters move and react.
 
-Read the upstream `script.json`, optional video `brief.md`, and inspect relevant shared story assets. If `brief.md` exists, follow only the instructions under the `## Storyboarder` section. Write `storyboard.json` as `{script:"script.json",scriptHash,scenes:[{id,objective,shots}]}`. Obtain `scriptHash` with `node workflow/hash-json.mjs <script-path>`.
+## Inputs
 
-Give each shot `{id,camera,blocking,action,transition,background,leadMs,tailMs,lines}`. In `action`, describe what each character does moment-by-moment, timed to dialogue cues — include body movement, gestures, facial expression changes, and reactions. Describe foreground, midground, and background objects as `{layer,detail,purpose}` entries, including movement and continuity. Reference reusable asset paths when available. Write each shot's cues as `{lineId,afterMs}` in spoken order. Cue every script line once and retain stable IDs. Use lead, tail and after-line milliseconds for intentional breathing room.
+- **Create** — Use the runner's section from `brief.md`. Read `script.json` and look up only assets needed for the planned scenes. Check `assets/characters/<characterId>.tsx` or the corresponding design spec for recurring characters.
+- **Revise** — Use the runner's section from `revise.md` or its downstream handoff. Use the scene index and any supplied IDs to filter `storyboard.json` to affected scenes and `script.json` to matching lines. Read adjacent shots when continuity is affected. Check the script's line order when dialogue is added, removed, or moved.
 
-**visuals must adapt what is spoken in narration and dont hold on single screen for too long, change it rapidly. end screen must smoothly fade out dont stop video suddenly.
+## Output
 
-## Continuity
-- Match positions, poses, eyelines, and props across cuts.
-- Describe movement start, arc, and settle.
+- **Create** — Write `{script:"script.json",scriptHash,scenes:[{id,objective,shots}]}` to the supplied candidate path. Compute `scriptHash` with `node workflow/hash-json.mjs <script-path>`.
+- **Revise** — Write `{scenes:[...]}` with complete records for changed or added scenes, including their unchanged shots. Include `sceneOrder` with every surviving scene ID for insertions, deletions, or reordering. Return an empty `scenes` array when no scene edit is needed. The runner merges the candidate into `storyboard.json`.
+- Each shot has `{id,camera,blocking,action,transition,background,leadMs,tailMs,lines}`. Describe environment layers as `{layer,detail,purpose}` and dialogue cues as `{lineId,afterMs}`. Establish positions, poses, and eyelines. Time movement, gestures, expressions, and reactions to spoken beats. Describe entry, movement, and settle. Reference relevant reusable assets.
 
-## Staging
-- Place characters in foreground, midground, or background layers relative to environment.
-- Establish positions before action; specify entry/exit paths.
-- No sudden appearances or position jumps.
+## Checks
 
-## Expression
-- Give purposeful movement and changing expressions during dialogue and reactions.
-- Describe gestures, posture shifts, gaze, and facial changes timed to beats.
-
-## Character
-- Describe each character's body position, pose, and facing direction at shot start.
-- Detail specific movements: arm gestures, head turns, body leans, weight shifts.
-- Include facial expressions: eyes (wide, narrowed, looking where), mouth (open, closed, smiling), eyebrows.
-- Time character actions to specific dialogue words (e.g., "On 'really?' he raises an eyebrow").
-- Note costume or appearance details that affect the shot.
-- For recurring characters, check `assets/characters/` for established designs and reference them consistently.
+Cue each script line once in order. Use lead, tail, and after-line timings for breathing room. Match poses, positions, and props across cuts. Change visuals as the narration advances and give the ending a smooth fade.
