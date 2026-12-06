@@ -407,10 +407,14 @@ function currentOutput(stage, video, state) {
   }
 }
 
+function scriptHook(script) {
+  return script.lines[0]?.text.slice(0, 400) ?? 'Silent short';
+}
+
 function approvalEvent(gate, video) {
   const script = gate.hook === undefined ? scriptFor(video) : undefined;
   return { status: 'script_approval', stage: 'scriptor', artifact: 'script.json',
-    hook: gate.hook ?? script.lines[0].text, runtimeMs: gate.runtimeMs ?? script.estimatedDurationMs };
+    hook: gate.hook ?? scriptHook(script), runtimeMs: gate.runtimeMs ?? script.estimatedDurationMs };
 }
 
 function nextEvent(stage, artifact, next) {
@@ -548,11 +552,12 @@ async function runStage(video, state, save, stage, mode) {
           const updated = scriptFor(video, json(within(video, output)));
           writeJson(within(video, outputs[stage]), updated);
           if (state.approvedScript !== hash(updated)) {
-            state.gate = { kind: 'script', hash: hash(updated), hook: updated.lines[0].text.slice(0, 400),
+            state.gate = { kind: 'script', hash: hash(updated), hook: scriptHook(updated),
               runtimeMs: updated.estimatedDurationMs };
             const board = existing(video, 'storyboard.json');
             if (board && board.scriptHash !== hash(updated)) {
-              const lineIds = changedIds(previous?.lines, updated.lines);
+              const speech = ({ id, speakerId, text }) => ({ id, speakerId, text });
+              const lineIds = changedIds(previous?.lines.map(speech), updated.lines.map(speech));
               const changedCast = changedIds(previous?.cast, updated.cast).length > 0;
               const sceneIds = board.scenes.filter((scene) => changedCast || previous?.format !== updated.format ||
                 scene.shots.some((shot) => shot.lines.some(({ lineId }) => lineIds.includes(lineId))))
@@ -599,7 +604,7 @@ async function runStage(video, state, save, stage, mode) {
   if (stage === 'scriptor') {
     const current = scriptFor(video);
     if (state.approvedScript !== hash(current)) {
-      state.gate = { kind: 'script', hash: hash(current), hook: current.lines[0].text.slice(0, 400),
+      state.gate = { kind: 'script', hash: hash(current), hook: scriptHook(current),
         runtimeMs: current.estimatedDurationMs };
       save();
       return approvalEvent(state.gate, video);

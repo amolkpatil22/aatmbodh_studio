@@ -12,13 +12,14 @@ export const outputs = {
   publisher: 'publish/metadata.md',
 };
 
-function unique(items, label) {
-  assert(Array.isArray(items) && items.length, 'Missing ' + label);
+function unique(items, label, { allowEmpty = false } = {}) {
+  assert(Array.isArray(items) && (allowEmpty || items.length), 'Missing ' + label);
   assert(items.every((item) => item && id(item.id)), 'Invalid ID in ' + label);
   assert(new Set(items.map((item) => item.id)).size === items.length, 'Duplicate ID in ' + label);
 }
 
-export function scriptFor(video, script = json(within(video, 'script.json'))) {
+export function scriptFor(video, candidate) {
+  const script = candidate === undefined ? json(within(video, 'script.json')) : candidate;
   const catalog = json(within(root, 'config/elevenlabs.json'));
   unique(script.cast, 'script cast');
   assert(script.cast[0].id === 'narrator' && script.cast[0].voiceSlot === 'narrator',
@@ -34,10 +35,14 @@ export function scriptFor(video, script = json(within(video, 'script.json'))) {
   assert(!format || script.format === format, 'Use script format ' + format + ' for this folder');
   assert(ms(script.estimatedDurationMs) && script.estimatedDurationMs > 0,
     'Script needs a runtime estimate');
-  unique(script.lines, 'script lines');
+  unique(script.lines, 'script lines', { allowEmpty: true });
   assert(script.lines.every((line) => text(line.text) &&
-    text(line.delivery) &&
     script.cast.some((member) => member.id === line.speakerId)), 'Invalid dialogue line');
+  if (candidate !== undefined) {
+    assert(script.lines.every((line) => Object.keys(line).length === 3 &&
+      ['id', 'speakerId', 'text'].every((key) => Object.hasOwn(line, key))),
+    'Each script line must contain only id, speakerId, and text');
+  }
   return script;
 }
 

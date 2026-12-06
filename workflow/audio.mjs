@@ -148,7 +148,7 @@ async function recording(video, line, modelId) {
 async function main() {
   const video = videoFolder(argument);
   const input = audioInput(video);
-  assert(input.modelId, 'Configure the ElevenLabs model ID');
+  assert(!input.lines.length || input.modelId, 'Configure the ElevenLabs model ID');
   const inputHash = hash(input);
   const timeline = { inputHash, scenes: [] };
 

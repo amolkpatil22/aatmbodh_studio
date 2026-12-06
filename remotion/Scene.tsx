@@ -41,7 +41,10 @@ function clipFrames(clip: Clip, fps: number) {
 }
 
 type CaptionRange = { lineId: string; fromMs: number; toMs: number };
-type CaptionOptions = { hideInShot?: Record<string, (string | CaptionRange)[]> };
+type CaptionOptions = {
+  hideInShot?: Record<string, (string | CaptionRange)[]>;
+  fadeOutInShot?: Record<string, { lineId: string; durationMs: number }>;
+};
 
 type WordWithTiming = {
   text: string;
@@ -111,18 +114,29 @@ export function Scene({ Art, anchors, shots, clips, captionTheme = defaultCaptio
     const { start, end } = clipFrames(clip, fps);
     return frame >= start && frame < end;
   });
+  const fade = captionOptions.fadeOutInShot?.[shot.id];
+  const shotEnd = Math.ceil(shot.endMs * fps / 1000) - 1;
+  const fadeStart = fade ? frameAt(shot.endMs - fade.durationMs, fps) : shotEnd;
+  const trailing = !active && fade && clips.find((clip) =>
+    clip.lineId === fade.lineId && clip.startMs >= shot.startMs &&
+    clip.endMs <= shot.endMs && frame >= clipFrames(clip, fps).end
+  );
+  const captionClip = active || trailing;
+  const fadeProgress = trailing
+    ? Math.max(0, Math.min(1, (frame - fadeStart) / Math.max(1, shotEnd - fadeStart)))
+    : 0;
   const fontFamily = captionTheme.fontFamily ?? poppins;
-  const fontSize = Math.round(width * (portrait ? 0.04 : 0.028));
+  const fontSize = Math.round(width * (portrait ? 0.048 : 0.028));
   let caption: ReturnType<typeof captionGroupWithTiming> = [];
   let activeSpeakerId: string | undefined;
   let groupStartFrame = 0;
 
-  if (active) {
-    const { start, end } = clipFrames(active, fps);
+  if (captionClip) {
+    const { start, end } = clipFrames(captionClip, fps);
     const hidden = captionOptions.hideInShot?.[shot.id] ?? [];
-    const suppressed = hidden.includes(active.lineId);
+    const suppressed = hidden.includes(captionClip.lineId);
     const ranges = hidden.filter((entry): entry is CaptionRange =>
-      typeof entry !== 'string' && entry.lineId === active.lineId
+      typeof entry !== 'string' && entry.lineId === captionClip.lineId
     );
     const elapsedFrames = frame - start;
     const afterCard = Math.max(0, ...ranges
@@ -132,15 +146,15 @@ export function Scene({ Art, anchors, shots, clips, captionTheme = defaultCaptio
       elapsedFrames >= Math.ceil(fromMs * fps / 1000) && elapsedFrames < Math.ceil(toMs * fps / 1000)
     );
     const revealed: WordWithTiming[] = [];
-    for (const word of active.words) {
+    for (const word of captionClip.words) {
       const onset = Math.min(end - 1, start + Math.ceil(word.startMs * fps / 1000));
       if (frame < onset) break;
       if (word.startMs >= afterCard) revealed.push({ text: word.text, onset });
       const stop = Math.max(onset + 1, start + Math.ceil(word.endMs * fps / 1000));
-      if (frame < stop) activeSpeakerId = active.speakerId;
+      if (active && frame < stop) activeSpeakerId = active.speakerId;
     }
     if (!suppressed && !cardOnScreen) {
-      const isDialogue = active.speakerId !== 'narrator';
+      const isDialogue = captionClip.speakerId !== 'narrator';
       const available = isDialogue ? width * 0.27 - fontSize * 1.44 - 2 : width * 0.8 - fontSize * 0.2 - 2;
       caption = captionGroupWithTiming(revealed, isDialogue ? 4 : 8, portrait ? 2 : 1,
         available, fontFamily, fontSize);
@@ -151,7 +165,7 @@ export function Scene({ Art, anchors, shots, clips, captionTheme = defaultCaptio
     }
   }
 
-  const dialogue = caption.length && active && active.speakerId !== 'narrator' ? active.speakerId : undefined;
+  const dialogue = caption.length && captionClip && captionClip.speakerId !== 'narrator' ? captionClip.speakerId : undefined;
   const anchor = dialogue ? anchors(frame, shot)[dialogue] : undefined;
   if (dialogue && (!anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y))) {
     throw new Error('Missing speaker anchor for ' + dialogue + ' at frame ' + frame);
@@ -185,7 +199,7 @@ export function Scene({ Art, anchors, shots, clips, captionTheme = defaultCaptio
           width: captionWidth + '%',
           display: 'flex', flexDirection: 'column', alignItems: 'center',
           justifyContent: anchor ? 'safe flex-end' : undefined,
-          opacity: containerOpacity,
+          opacity: containerOpacity * (1 - fadeProgress * fadeProgress * (3 - 2 * fadeProgress)),
         }}>
           <div style={{
             position: 'relative', flexShrink: 0, maxWidth: '100%',
