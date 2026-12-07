@@ -12,10 +12,20 @@ Never write naked dialogue. Every line should include inline delivery cues:
 - **Pacing**: `[slow]`, `[fast]`, `[urgent]`, `[measured]`
 - **Tone**: `[whispers]`, `[shouts]`, `[calm]`, `[tense]`, `[warm]`
 - **Breath**: `[pause]`, `[long pause]`, `[no pause]`, `[breath]`
-- **Emphasis**: `[emphasize: word]`, `[stress last word]`
+- **Emphasis**: `[emphasize]`, `[stress]`
 - **Emotion**: `[with wonder]`, `[bitter]`, `[hopeful]`, `[grief-stricken]`
 
 Example: `[urgent, no pause] The door was already open.` or `[slow, with dread] She turned around. [long pause] No one was there.`
+
+**Tag rule — tags contain only tags, never spoken text:**
+- Tags go inside `[ ]` brackets
+- Never put dialogue/script words inside brackets — only tag keywords
+- For word-specific direction, place the tag immediately before that word
+
+❌ Wrong: `[emphasize: कुछ लोग] इसीलिए कुछ लोग...` — text inside bracket causes TTS to read it twice
+❌ Wrong: `[slow, say कुछ लोग softly] इसीलिए कुछ लोग...` — text inside bracket
+✅ Correct: `[measured] इसीलिए [emphasize] कुछ लोग...` — tag before the word
+✅ Correct: `[slow] इसीलिए [soft] कुछ लोग को समझ आता है।` — tags only contain tags
 
 ### Sound design is part of the script
 
