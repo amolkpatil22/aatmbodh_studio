@@ -2,7 +2,7 @@
 
 ## 1. Studio scope
 
-Produce original 2D paper-cut puppet animations about Sanatan stories, teachings, and traditions. Keep production files inside this project. Use the Remotion plugin and Remotion Studio for animation, preview, audio mixing, and MP4 export. Use the script's language and follow any runtime or format directions given in chat. When the operator leaves those choices open, use the project defaults and the length of the narration to plan the video.
+Produce original 2D paper-cut puppet animations about Sanatan stories, teachings, and traditions. Keep production files inside this project. Use the installed Remotion plugin (`@Remotion`) exclusively for video setup, animation, preview, audio mixing, and MP4 export. Follow its bundled `remotion:` skills for each stage. Use the script's language and follow any runtime or format directions given in chat. When the operator leaves those choices open, use the project defaults and the length of the narration to plan the video.
 
 ## 2. Main agent responsibilities
 
@@ -40,8 +40,19 @@ Check `public/audio/sfx/` for reusable effects. Generate missing effects with th
 
 ## 6. Production, versioning, and delivery
 
-Before exporting, check that the recording covers the complete script, referenced assets exist, scene durations cover their clips, and captions match the narration. Preview the episode in Remotion Studio and check the exported MP4 before uploading.
+Before exporting, check that the recording covers the complete script, referenced assets exist, scene durations cover their clips, and captions match the narration. Use `@Remotion` to preview the episode, then check the exported MP4 before uploading.
 
 Save the first render as `out/<episode-slug>_v1.mp4`. Every requested video revision produces a new numbered MP4. Check the local output and the episode's existing Drive exports, then use the next integer after the highest version found. The highest version number is the latest. Preserve every earlier export.
 
 Upload each checked MP4 to the `Aatmbodh Studio` folder in Google Drive using the same filename. Use the verified folder or create it at first delivery if it is absent. Verify the uploaded file's name and folder, then return its Drive link with the version number. If an upload fails or its outcome is unclear, check Drive for that filename before retrying the same version.
+
+## 7. Thumbnail and platform metadata
+
+After the final MP4 passes its checks, create the publishing assets under `episodes/<episode-slug>/publish/vN/`, where `vN` matches the MP4 version.
+
+Research each platform separately in the episode's language and target region. Use YouTube Studio Trends when available and Google Trends with the YouTube Search filter to compare relevant phrases and spelling variants. Use Instagram Search and available Reels trends to check caption keywords and hashtags. Base both descriptions on the actual story and include the researched keywords naturally. Record the research date, sources, and selected terms for each platform in `brief.md`. [YouTube Trends](https://support.google.com/youtube/answer/11962757) · [Google Trends](https://support.google.com/trends/answer/4355000) · [Instagram discovery guidance](https://gu-in.facebook.com/business/learn/lessons/get-more-instagram-followers-for-your-business)
+
+- **`youtube.md`** contains a YouTube title, a description with relevant keywords and lowercase hashtags, and a separate list of YouTube tags. Put the main search phrase near the front of the title when it reads naturally. Use tags for relevant alternate spellings and transliterations. [YouTube descriptions](https://support.google.com/youtube/answer/12948449) · [YouTube tags](https://support.google.com/youtube/answer/146402)
+- **`instagram.md`** contains the Instagram description as a ready-to-paste Reel caption. Write a platform-specific opening, use the researched keywords in the caption, and end with up to five relevant lowercase hashtags. [Instagram hashtag guidance](https://gu-in.facebook.com/business/learn/lessons/get-more-instagram-followers-for-your-business)
+
+Select a representative frame from the checked MP4 and pass it to ImageGen as the reference. Generate `thumbnail.png` as a 1080 × 1920 portrait cover that preserves the episode's paper-cut style and recognizable characters. Put the readable cover title and main subject inside the centered 1080 × 1440 area for Instagram's profile grid. Check the grid crop and title spelling at thumbnail size. Record the source frame timestamp in `brief.md`. [Instagram grid dimensions](https://sproutsocial.com/insights/social-media-image-sizes-guide/) · [YouTube Shorts thumbnails](https://support.google.com/youtube/answer/72431)
