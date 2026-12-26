@@ -1,0 +1,42 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "safeZone": {
+    "top": 270,
+    "bottom": 450,
+    "left": 65,
+    "right": 130,
+    "captionCenterY": 1200,
+    "captionMinY": 1050,
+    "captionMaxY": 1350,
+    "hookStartY": 300
+  },
+  "thumbnail": {
+    "width": 1080,
+    "height": 1920,
+    "gridCrop3x4": {
+      "topCut": 240,
+      "bottomCut": 240,
+      "feedCrop4x5TopBottomCut": 285,
+      "safeTitleTopY": 285,
+      "safeTitleBottomY": 1635,
+      "safeSideMargin": 80
+    }
+  },
+  "durationTargetsSeconds": {
+    "quickFactOrShloka": {
+      "min": 35,
+      "max": 55
+    },
+    "coreStory": {
+      "min": 55,
+      "max": 90
+    },
+    "deepScriptureProof": {
+      "min": 90,
+      "max": 150
+    },
+    "hardPlatformDiscoveryCap": 179
+  }
+}

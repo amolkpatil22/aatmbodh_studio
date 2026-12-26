@@ -1,0 +1,39 @@
+{
+  "name": "aatmboadh-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI-assisted Remotion + GSAP + Three.js animation studio for Aatmboadh Studio (Sanatan Dharma Hindi Shorts & Reels)",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "node scripts/generate-audio.mjs",
+    "render:next": "node scripts/render-version.mjs",
+    "thumb": "node scripts/generate-thumbnail.mjs",
+    "skills:add": "npx remotion skills add",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.0.0",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/google-fonts": "^4.0.550",
+    "@remotion/gsap": "^4.0.550",
+    "@remotion/media": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "dotenv": "^16.4.7",
+    "gsap": "^3.12.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.550",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.0"
+  }
+}

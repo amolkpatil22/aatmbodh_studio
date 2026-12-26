@@ -1,0 +1,51 @@
+{
+  "modelId": "eleven_v4_turbo",
+  "fallbackModelId": "eleven_v4",
+  "apiBaseUrl": "https://api.elevenlabs.io/v1",
+  "languageCode": "hi",
+  "outputFormat": "mp3_44100_128",
+  "allowAudioTags": true,
+  "comment": "Use eleven_v4_turbo (0.5 credit/char via API) for daily Shorts; switch modelId to eleven_v4 for flagship cinematic episodes. Never use flash_v2_5 or multilingual_v2 with [audio tags].",
+  "voices": {
+    "narrator": {
+      "voiceId": "REPLACE_WITH_YOUR_NARRATOR_VOICE_ID",
+      "description": "Deep, warm, authoritative Hindi male storyteller (PVC recommended on Creator plan)",
+      "voiceSettings": {
+        "stability": 0.45,
+        "similarity_boost": 0.8
+      }
+    },
+    "krishna": {
+      "voiceId": "REPLACE_WITH_KRISHNA_VOICE_ID",
+      "description": "Calm, serene, resonant divine voice",
+      "voiceSettings": {
+        "stability": 0.55,
+        "similarity_boost": 0.78
+      }
+    },
+    "shiva_or_sage": {
+      "voiceId": "REPLACE_WITH_SAGE_VOICE_ID",
+      "description": "Ancient, grave, slightly raspy guru/rishi voice",
+      "voiceSettings": {
+        "stability": 0.38,
+        "similarity_boost": 0.75
+      }
+    },
+    "warrior_or_king": {
+      "voiceId": "REPLACE_WITH_WARRIOR_VOICE_ID",
+      "description": "Bold, dramatic royal voice (Arjuna, Ravana, Karna)",
+      "voiceSettings": {
+        "stability": 0.32,
+        "similarity_boost": 0.75
+      }
+    },
+    "seeker_or_devi": {
+      "voiceId": "REPLACE_WITH_FEMALE_OR_SEEKER_VOICE_ID",
+      "description": "Expressive, clear emotional voice for female characters or curious questioners",
+      "voiceSettings": {
+        "stability": 0.4,
+        "similarity_boost": 0.78
+      }
+    }
+  }
+}
