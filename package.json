@@ -9,7 +9,10 @@
   },
   "scripts": {
     "studio": "remotion studio src/index.ts",
+    "doctor": "node scripts/check-ready.mjs",
+    "new": "node scripts/new-story.mjs",
     "audio": "node scripts/generate-audio.mjs",
+    "audio:dry": "node scripts/generate-audio.mjs --dry-run",
     "render:next": "node scripts/render-version.mjs",
     "thumb": "node scripts/generate-thumbnail.mjs",
     "skills:add": "npx remotion skills add",

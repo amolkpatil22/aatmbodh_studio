@@ -1,14 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const slug = process.argv[2];
 if (!slug) {
   console.error('Usage: npm run render:next -- <story-slug>');
   process.exit(1);
 }
 
-const outDir = path.join('stories', slug, 'out');
+const storyDir = path.join(REPO_ROOT, 'stories', slug);
+if (!fs.existsSync(storyDir)) {
+  console.error(`Story directory not found: ${storyDir}`);
+  process.exit(1);
+}
+
+const outDir = path.join(storyDir, 'out');
 fs.mkdirSync(outDir, { recursive: true });
 
 const existing = fs
@@ -37,7 +45,7 @@ execFileSync(
     '--pixel-format=yuv420p',
     '--crf=18',
   ],
-  { stdio: 'inherit' }
+  { cwd: REPO_ROOT, stdio: 'inherit' }
 );
 
 fs.writeFileSync(

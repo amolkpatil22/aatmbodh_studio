@@ -3,7 +3,7 @@
 ## Scripture Reference
 * Granth / Chapter: <e.g., Rigveda 10.129>
 * Latest Video File: `out/v1.mp4`
-* Thumbnail File: `thumbnails/thumbnail-v1.png` (Title strictly inside y = 285–1635 px for 3:4 grid crop)
+* Thumbnail File: `thumbnails/thumbnail-v1.png` (Title strictly inside y = 285–1635 px, x = 80–1000 px for 3:4 & 4:5 crops)
 
 ## Instagram Reels
 ### Caption
@@ -17,6 +17,8 @@
 ## YouTube Shorts
 ### Title Options (50–65 chars, hook first)
 1.
+2.
+3.
 
 ### Description
 <Line 1–2: Mirror spoken hook + exact scripture citation.>

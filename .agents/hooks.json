@@ -1,0 +1,16 @@
+{
+  "elevenlabs-credit-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/guard-credits.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

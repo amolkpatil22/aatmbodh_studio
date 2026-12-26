@@ -22,6 +22,8 @@ export const SafeZoneOverlay: React.FC<{ visible?: boolean; mode?: 'video' | 'th
           <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 285, background: 'rgba(255,0,0,0.28)' }} />
           <div style={{ position: 'absolute', top: 240, left: 0, right: 0, borderTop: '2px dashed #FFD700' }} />
           <div style={{ position: 'absolute', bottom: 240, left: 0, right: 0, borderBottom: '2px dashed #FFD700' }} />
+          <div style={{ position: 'absolute', top: 285, bottom: 285, left: 80, borderLeft: '2px dashed #00E5FF' }} />
+          <div style={{ position: 'absolute', top: 285, bottom: 285, right: 80, borderRight: '2px dashed #00E5FF' }} />
         </>
       )}
     </div>

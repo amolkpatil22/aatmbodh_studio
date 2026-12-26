@@ -1,6 +1,7 @@
 import React from 'react';
 import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { loadFont } from '@remotion/google-fonts/NotoSansDevanagari';
+import { THEMES, type ThemeName } from '../themes/palette';
 
 const { fontFamily } = loadFont('normal', {
   weights: ['600', '700', '800'],
@@ -14,10 +15,14 @@ export interface CaptionCue {
   speaker?: string;
 }
 
-export const DevanagariCaptions: React.FC<{ cues: CaptionCue[] }> = ({ cues }) => {
+export const DevanagariCaptions: React.FC<{ cues: CaptionCue[]; theme?: ThemeName }> = ({
+  cues,
+  theme = 'sacred-gold-indigo',
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const currentSec = frame / fps;
+  const palette = THEMES[theme];
 
   const active = cues.find((c) => currentSec >= c.startSec && currentSec < c.endSec);
   if (!active) return null;
@@ -34,6 +39,7 @@ export const DevanagariCaptions: React.FC<{ cues: CaptionCue[] }> = ({ cues }) =
         left: 75,
         right: 140,
         minHeight: 200,
+        maxHeight: 265,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -47,15 +53,16 @@ export const DevanagariCaptions: React.FC<{ cues: CaptionCue[] }> = ({ cues }) =
       <div
         style={{
           fontFamily,
-          fontSize: 54,
+          fontSize: 52,
           fontWeight: 800,
           lineHeight: 1.38,
-          color: '#FFF8E7',
+          color: palette.parchmentText,
           textShadow: '0 4px 20px rgba(0, 0, 0, 0.92), 0 0 10px rgba(212, 165, 58, 0.35)',
           padding: '12px 24px',
           borderRadius: 16,
-          backgroundColor: 'rgba(11, 13, 28, 0.62)',
-          border: '1px solid rgba(212, 165, 58, 0.45)',
+          backgroundColor: palette.captionBg,
+          border: `1px solid ${palette.captionBorder}`,
+          textWrap: 'balance',
         }}
       >
         {active.text}

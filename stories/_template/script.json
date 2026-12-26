@@ -1,33 +1,33 @@
 {
-  "slug": "nasadiya-sukta-01",
-  "title": "ब्रह्मांड से पहले क्या था? | ऋग्वेद का सबसे गहरा रहस्य",
+  "slug": "template-slug",
+  "title": "<Hindi Title | Granth Hook>",
+  "theme": "sacred-gold-indigo",
   "scriptureProof": {
-    "source": "ऋग्वेद, मण्डल 10, सूक्त 129 (नासदीय सूक्त)",
-    "shloka": "नासदासीन्नो सदासीत्तदानीं"
+    "source": "<Granth, Chapter, Verse>",
+    "shloka": "<Authentic Devanagari shloka>",
+    "meaning": "<Concise accurate Hindi meaning>"
   },
-  "mode": "narrator_plus_dialogue",
-  "targetDurationSec": 75,
+  "mode": "narrator_only",
+  "targetDurationSec": 60,
+  "hook": {
+    "eyebrow": "<Short Granth Tag>",
+    "headline": "<0-3s curiosity hook>",
+    "endSec": 4.0
+  },
+  "thumbnail": {
+    "accentTag": "<Granth Tag>",
+    "headline": "<3-6 huge Devanagari words>",
+    "subline": "<Optional short teaser>"
+  },
+  "bgm": null,
+  "sfxCues": [],
   "lines": [
     {
       "speaker": "narrator",
       "startSec": 0,
-      "endSec": 4.2,
-      "text": "जब न आकाश था, न धरती, न समय… तब क्या था?",
-      "audioText": "[whispers] जब न आकाश था… न धरती… न समय… [dramatic pause] तब क्या था?"
-    },
-    {
-      "speaker": "seeker_or_devi",
-      "startSec": 4.2,
-      "endSec": 7.8,
-      "text": "क्या किसी देवता ने सब कुछ बनाया था?",
-      "audioText": "[curious] क्या किसी देवता ने सब कुछ बनाया था?"
-    },
-    {
-      "speaker": "shiva_or_sage",
-      "startSec": 7.8,
-      "endSec": 13.5,
-      "text": "ऋग्वेद के नासदीय सूक्त का उत्तर तुम्हें हैरान कर देगा।",
-      "audioText": "[solemnly] ऋग्वेद के नासदीय सूक्त का उत्तर… तुम्हें हैरान कर देगा।"
+      "endSec": 4.0,
+      "text": "<Hook line in Devanagari>",
+      "audioText": "[whispers] <Hook line> [dramatic pause]"
     }
   ]
 }

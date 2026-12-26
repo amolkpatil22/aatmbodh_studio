@@ -8,43 +8,59 @@
   "comment": "Use eleven_v4_turbo (0.5 credit/char via API) for daily Shorts; switch modelId to eleven_v4 for flagship cinematic episodes. Never use flash_v2_5 or multilingual_v2 with [audio tags].",
   "voices": {
     "narrator": {
-      "voiceId": "REPLACE_WITH_YOUR_NARRATOR_VOICE_ID",
-      "description": "Deep, warm, authoritative Hindi male storyteller (PVC recommended on Creator plan)",
+      "voiceId": "uuyFQegRan8rpIQCGu9K",
+      "description": "Warm, clear storyteller with an expressive but steady pace and crisp diction.",
       "voiceSettings": {
         "stability": 0.45,
         "similarity_boost": 0.8
       }
     },
     "krishna": {
-      "voiceId": "REPLACE_WITH_KRISHNA_VOICE_ID",
-      "description": "Calm, serene, resonant divine voice",
+      "voiceId": "Aano0MRpH01ekWzUtv60",
+      "description": "Calm, serene, resonant divine voice for Krishna.",
       "voiceSettings": {
         "stability": 0.55,
         "similarity_boost": 0.78
       }
     },
     "shiva_or_sage": {
-      "voiceId": "REPLACE_WITH_SAGE_VOICE_ID",
-      "description": "Ancient, grave, slightly raspy guru/rishi voice",
+      "voiceId": "6RDBmepnHSilYYdPZC4W",
+      "description": "Older male voice, low and textured with a measured pace — ideal for ancient rishis, Shiva, or guru figures.",
       "voiceSettings": {
         "stability": 0.38,
         "similarity_boost": 0.75
       }
     },
     "warrior_or_king": {
-      "voiceId": "REPLACE_WITH_WARRIOR_VOICE_ID",
-      "description": "Bold, dramatic royal voice (Arjuna, Ravana, Karna)",
+      "voiceId": "UuDE0Ki4TEAyPHmuPW9p",
+      "description": "Adult male voice, mid-range and conversational with confident delivery — Arjuna, Ravana, Karna.",
       "voiceSettings": {
         "stability": 0.32,
         "similarity_boost": 0.75
       }
     },
     "seeker_or_devi": {
-      "voiceId": "REPLACE_WITH_FEMALE_OR_SEEKER_VOICE_ID",
-      "description": "Expressive, clear emotional voice for female characters or curious questioners",
+      "voiceId": "jUjRbhZWoMK4aDciW36V",
+      "description": "Adult female voice, warm and clear with expressive delivery — female characters or curious questioners.",
       "voiceSettings": {
         "stability": 0.4,
         "similarity_boost": 0.78
+      }
+    },
+    "young_male": {
+      "voiceId": "0GX60Gc0c2xLTa6QCDkV",
+      "description": "Youthful male voice, bright and energetic — young disciples, Abhimanyu, or Luv-Kush.",
+      "voiceSettings": {
+        "stability": 0.42,
+        "similarity_boost": 0.76
+      }
+    },
+    "young_female": {
+      "voiceId": "WrtO85aB57pmgtRyt83W",
+      "description": "Youthful female voice, light, lively and curious — Sita in youth, Draupadi, Radha.",
+      "voiceSettings": {
+        "stability": 0.42,
+        "similarity_boost": 0.76
       }
     }
   }
