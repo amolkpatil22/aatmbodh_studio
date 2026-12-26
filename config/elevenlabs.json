@@ -1,0 +1,26 @@
+{
+  "modelId": "eleven_v4_turbo",
+  "narrator": {
+    "voiceId": "uuyFQegRan8rpIQCGu9K"
+  },
+  "characters": {
+    "male_young": {
+      "voiceId": "0GX60Gc0c2xLTa6QCDkV"
+    },
+    "male_adult": {
+      "voiceId": "UuDE0Ki4TEAyPHmuPW9p"
+    },
+    "male_older": {
+      "voiceId": "6RDBmepnHSilYYdPZC4W"
+    },
+    "female_young": {
+      "voiceId": "WrtO85aB57pmgtRyt83W"
+    },
+    "female_adult": {
+      "voiceId": "jUjRbhZWoMK4aDciW36V"
+    },
+    "krishna": {
+      "voiceId": "Aano0MRpH01ekWzUtv60"
+    }
+  }
+}
