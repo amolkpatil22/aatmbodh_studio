@@ -40,24 +40,31 @@ function main() {
     readJson(path.join(episodeDir, 'audio', 'timestamps.json')),
   );
 
-  // Use latest mixed audio version or create next render version
   const latestAudioV = getLatestVersion(path.join(episodeDir, 'audio'), 'master_', '.wav');
-  const nextV = getNextVersion(episodeDir);
-  const version = args.version ? Number(args.version) : latestAudioV ? Math.max(latestAudioV, getLatestVersion(path.join(episodeDir, 'renders'), undefined, '.mp4') ? getLatestVersion(path.join(episodeDir, 'renders'), undefined, '.mp4')! + 1 : 1) : nextV;
+  const latestRenderV = getLatestVersion(path.join(episodeDir, 'renders'), undefined, '.mp4');
+  const version = args.version
+    ? Number(args.version)
+    : latestRenderV !== null
+      ? latestRenderV + 1
+      : latestAudioV ?? getNextVersion(episodeDir);
 
-  if (storyboard.format === 'short' && storyboard.durationSec >= 90) {
+  const effectiveDur = Math.max(storyboard.durationSec, timestamps.totalDurationSec);
+  if (storyboard.format === 'short' && effectiveDur >= 90) {
     throw new Error(
-      `Blocked render: short-form duration (${storyboard.durationSec}s) >= 90s hard limit. Trim script first.`,
+      `Blocked render: short-form duration (${effectiveDur.toFixed(2)}s) >= 90s hard limit. Trim script first.`,
     );
   }
+  storyboard.durationSec = Number(effectiveDur.toFixed(3));
 
   let audioSrc: string | undefined;
+  let stagedAudioPath: string | undefined;
   if (latestAudioV !== null) {
     const masterWav = path.join(episodeDir, 'audio', `master_v${latestAudioV}.wav`);
     const pubDir = path.join(ROOT_DIR, 'public', 'tmp-render');
     fs.mkdirSync(pubDir, { recursive: true });
     const stagedName = `${folderName}_master_v${latestAudioV}.wav`;
-    fs.copyFileSync(masterWav, path.join(pubDir, stagedName));
+    stagedAudioPath = path.join(pubDir, stagedName);
+    fs.copyFileSync(masterWav, stagedAudioPath);
     audioSrc = `tmp-render/${stagedName}`;
   }
 
@@ -78,11 +85,17 @@ function main() {
   fs.mkdirSync(path.dirname(outMp4), { recursive: true });
 
   console.log(`Rendering ${compId} -> ${path.relative(ROOT_DIR, outMp4)} ...`);
-  execFileSync(
-    'npx',
-    ['remotion', 'render', 'src/index.ts', compId, outMp4, `--props=${propsPath}`],
-    { stdio: 'inherit' },
-  );
+  try {
+    execFileSync(
+      'npx',
+      ['remotion', 'render', 'src/index.ts', compId, outMp4, `--props=${propsPath}`],
+      { stdio: 'inherit' },
+    );
+  } finally {
+    if (stagedAudioPath && fs.existsSync(stagedAudioPath)) {
+      fs.rmSync(stagedAudioPath, { force: true });
+    }
+  }
 
   // Thumbnail render
   const thumbComp = storyboard.format === 'long' ? 'ThumbnailLong' : 'ThumbnailShort';

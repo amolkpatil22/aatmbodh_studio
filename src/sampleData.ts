@@ -145,6 +145,16 @@ export const SAMPLE_LONG_PROPS: EpisodeRenderProps = {
     format: 'long',
     pillar: 'veda_shloka',
   },
+  timestamps: {
+    totalDurationSec: 12,
+    blocks: [],
+    words: [
+      { word: 'कर्मण्येवाधिकारस्ते', startSec: 0.2, endSec: 3.0, speaker: 'narrator', highlight: true },
+      { word: '—', startSec: 3.01, endSec: 3.3, speaker: 'narrator' },
+      { word: 'असली', startSec: 3.31, endSec: 4.5, speaker: 'narrator', highlight: true },
+      { word: 'अर्थ', startSec: 4.51, endSec: 6.0, speaker: 'narrator' },
+    ],
+  },
   storyboard: {
     ...SAMPLE_SHORT_PROPS.storyboard,
     format: 'long',

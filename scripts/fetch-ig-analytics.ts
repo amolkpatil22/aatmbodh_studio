@@ -55,6 +55,8 @@ async function main() {
       for (const item of insJson.data ?? []) {
         metrics[item.name] = item.values?.[0]?.value ?? 0;
       }
+    } else {
+      console.warn(`WARN: Insights fetch failed for Reel ${reel.id} (${insRes.status}): ${await insRes.text()}`);
     }
     enriched.push({
       ...reel,

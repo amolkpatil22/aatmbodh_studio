@@ -48,14 +48,25 @@ function main() {
   const storyboard = EpisodeStoryboardSchema.parse(readJson(path.join(episodeDir, 'storyboard.json')));
   const isShort = storyboard.format === 'short';
 
-  // 1. Devanagari-only check
+  // 1. Devanagari-only check across script, thumbnail, and on-screen storyboard text
   const latinHits: string[] = [];
   for (const l of script.lines) latinHits.push(...findLatinLetters(l.text));
   latinHits.push(...findLatinLetters(script.thumbnailTitle));
+  for (const sc of storyboard.scenes) {
+    if (sc.ctaText) latinHits.push(...findLatinLetters(sc.ctaText));
+    if (sc.explainer?.type === 'seesaw') {
+      latinHits.push(...findLatinLetters(sc.explainer.leftLabel), ...findLatinLetters(sc.explainer.rightLabel));
+    } else if (sc.explainer?.type === 'map') {
+      latinHits.push(...findLatinLetters(sc.explainer.label));
+      if (sc.explainer.sublabel) latinHits.push(...findLatinLetters(sc.explainer.sublabel));
+    } else if (sc.explainer?.type === 'shloka') {
+      latinHits.push(...findLatinLetters(sc.explainer.sanskrit), ...findLatinLetters(sc.explainer.meaningHindi));
+    }
+  }
   checks.push({
     name: 'devanagari_only_script',
     passed: latinHits.length === 0,
-    detail: latinHits.length === 0 ? 'Zero Latin letters in script/thumbnail title.' : `Found Latin tokens: ${latinHits.join(', ')}`,
+    detail: latinHits.length === 0 ? 'Zero Latin letters in script, thumbnail, or on-screen labels.' : `Found Latin tokens: ${latinHits.join(', ')}`,
   });
 
   // 2. Render file & ffprobe checks
@@ -127,16 +138,21 @@ function main() {
   if (fs.existsSync(ytMetaPath)) {
     const yt = fs.readFileSync(ytMetaPath, 'utf8');
     const headings = [...yt.matchAll(/^([A-Z_]+):$/gm)].map((m) => m[1]);
+    const titleBody = yt.match(/^TITLE:\s*\n([\s\S]*?)\n\s*DESCRIPTION:/m)?.[1] ?? '';
+    const descBody = yt.match(/^DESCRIPTION:\s*\n([\s\S]*?)\n\s*TAGS:/m)?.[1] ?? '';
+    const tagsBody = yt.match(/^TAGS:\s*\n([\s\S]*)$/m)?.[1] ?? '';
     const strictOk =
       headings.length === 3 &&
       headings[0] === 'TITLE' &&
       headings[1] === 'DESCRIPTION' &&
       headings[2] === 'TAGS' &&
-      yt.includes('#');
+      titleBody.includes('#') &&
+      descBody.includes('#') &&
+      tagsBody.trim().length > 0;
     checks.push({
       name: 'youtube_metadata_strict',
       passed: strictOk,
-      detail: strictOk ? 'TITLE + DESCRIPTION + TAGS with hashtags.' : `Unexpected headings/format: [${headings.join(', ')}]`,
+      detail: strictOk ? 'TITLE (with #) + DESCRIPTION (with #) + TAGS only.' : `Must have exact TITLE (with #), DESCRIPTION (with #), TAGS sections; got [${headings.join(', ')}]`,
     });
   } else {
     checks.push({

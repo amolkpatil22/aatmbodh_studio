@@ -30,7 +30,17 @@ function main() {
     readJson(path.join(episodeDir, 'audio', 'timestamps.json')),
   );
   const version = args.version ? Number(args.version) : getNextVersion(episodeDir);
-  const totalDur = Math.max(storyboard.durationSec, timestamps.totalDurationSec);
+  // Always follow real generated TTS duration (never pad blindly to placeholder storyboard duration)
+  const tailPadSec = storyboard.format === 'short'
+    ? Math.min(0.4, Math.max(0, 89.6 - timestamps.totalDurationSec))
+    : 0.5;
+  const totalDur = Number((timestamps.totalDurationSec + tailPadSec).toFixed(3));
+
+  if (storyboard.format === 'short' && totalDur >= 90) {
+    throw new Error(
+      `Blocked audio mix: total duration (${totalDur.toFixed(2)}s) >= 90s hard cap. Trim script first.`,
+    );
+  }
 
   const inputs: string[] = [];
   const filterParts: string[] = [];

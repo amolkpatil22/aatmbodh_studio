@@ -75,11 +75,12 @@ export const ThumbnailBase: React.FC<ThumbnailRenderProps> = ({
           </div>
           <div
             style={{
-              fontFamily: FONTS.display,
-              fontSize: 96,
-              lineHeight: 1.15,
+              fontFamily: FONTS.body,
+              fontWeight: 800,
+              fontSize: 88,
+              lineHeight: 1.2,
               color: BRAND.cream,
-              textShadow: '0 8px 28px rgba(0,0,0,0.65), 0 0 6px rgba(2,40,38,0.9)',
+              textShadow: '0 8px 26px rgba(0,0,0,0.75), 0 3px 0 rgba(2,40,38,0.95)',
             }}
           >
             {title}
@@ -98,15 +99,15 @@ export const ThumbnailBase: React.FC<ThumbnailRenderProps> = ({
       <Landscapes mood={mood} kind="desert" layer="mid" />
       <Landscapes mood={mood} kind="desert" layer="ground" />
 
-      {/* Subtle readability gradient behind title zone */}
+      {/* Smooth readability vignette behind title zone (zero hard edge) */}
       <div
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          top: 200,
-          height: 760,
-          background: `linear-gradient(180deg, rgba(2,28,26,${p.dark ? 0.55 : 0.48}) 0%, rgba(2,28,26,0.22) 70%, transparent 100%)`,
+          top: 0,
+          height: 980,
+          background: `linear-gradient(180deg, rgba(2,28,26,0.12) 0%, rgba(2,28,26,${p.dark ? 0.56 : 0.48}) 42%, rgba(2,28,26,0.22) 72%, transparent 100%)`,
         }}
       />
 
@@ -177,12 +178,12 @@ export const ThumbnailBase: React.FC<ThumbnailRenderProps> = ({
 
         <div
           style={{
-            fontFamily: FONTS.display,
-            fontSize: 108,
-            lineHeight: 1.15,
+            fontFamily: FONTS.body,
+            fontWeight: 800,
+            fontSize: 96,
+            lineHeight: 1.24,
             color: BRAND.cream,
-            WebkitTextStroke: `2.5px ${BRAND.tealDeep}`,
-            textShadow: '0 10px 30px rgba(0,0,0,0.68)',
+            textShadow: '0 10px 30px rgba(0,0,0,0.75), 0 4px 0 rgba(2,40,38,0.95)',
           }}
         >
           {title}

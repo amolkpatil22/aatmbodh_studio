@@ -25,7 +25,7 @@ export const Particles: React.FC<ParticlesProps> = ({
 
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
-      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" width="100%" height="100%">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
         {Array.from({ length: count }).map((_, i) => {
           const rx = pseudo(i * 3.1 + 1) * 1000;
           const ry = pseudo(i * 7.3 + 2) * 1000;

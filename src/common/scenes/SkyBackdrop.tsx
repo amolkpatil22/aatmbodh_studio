@@ -10,7 +10,7 @@ export const SkyBackdrop: React.FC<{ mood: VisualMood }> = ({ mood }) => {
 
   return (
     <AbsoluteFill>
-      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" width="100%" height="100%">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={p.skyTop} />

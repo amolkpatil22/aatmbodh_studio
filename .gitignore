@@ -12,6 +12,7 @@ out/
 .cache/
 
 # Heavy Generated Media (keep episode JSON, scripts, metadata, and QA reports in git)
+public/tmp-render/
 episodes/*/audio/cache/
 episodes/*/audio/*.wav
 episodes/*/audio/*.mp3

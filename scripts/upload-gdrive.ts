@@ -107,8 +107,18 @@ async function main() {
   if (!targetFolderId) throw new Error('Failed to create/find Drive subfolder.');
 
   console.log(`Uploading v${version} artifacts to Drive folder: ${folderName}`);
+  const existingFiles = await drive.files.list({
+    q: `'${targetFolderId}' in parents and trashed=false`,
+    fields: 'files(id, name)',
+  });
+  const existingNames = new Set((existingFiles.data.files ?? []).map((f) => f.name));
+
   for (const filePath of filesToUpload) {
     const name = path.basename(filePath);
+    if (existingNames.has(name)) {
+      console.log(`  [SKIP] Already on Drive (won't duplicate/overwrite): ${name}`);
+      continue;
+    }
     const mimeType = MIME_MAP[path.extname(filePath)] ?? 'application/octet-stream';
     await drive.files.create({
       requestBody: { name, parents: [targetFolderId] },

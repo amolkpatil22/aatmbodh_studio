@@ -64,6 +64,11 @@ const SceneView: React.FC<{
         <Landscapes mood={scene.mood} kind={scene.landscape} layer="mid" />
       </ParallaxLayer>
 
+      {/* Atmospheric particles behind foreground cards/explainers for crisp text legibility */}
+      <ParallaxLayer depth={0.78}>
+        <Particles kind={scene.particles} color={palette.particle} />
+      </ParallaxLayer>
+
       {/* Depth 1.0 — Ground + characters + explainer props */}
       <ParallaxLayer depth={1.0}>
         <Landscapes mood={scene.mood} kind={scene.landscape} layer="ground" />
@@ -143,11 +148,6 @@ const SceneView: React.FC<{
             );
           })}
         </svg>
-      </ParallaxLayer>
-
-      {/* Depth 1.25 — Foreground atmospheric particles */}
-      <ParallaxLayer depth={1.25}>
-        <Particles kind={scene.particles} color={palette.particle} />
       </ParallaxLayer>
     </Camera25D>
   );

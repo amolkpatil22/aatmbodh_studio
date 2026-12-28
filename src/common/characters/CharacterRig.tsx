@@ -174,7 +174,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           <circle cx={0} cy={95} r={11} fill={st.skinShade} />
           <rect x={-11} y={32} width={22} height={7} rx={3} fill={st.tunicAccent} />
           {pose === 'holdBow' && (
-            <g transform="translate(0, 96)">
+            <g transform="translate(0, 88) rotate(-52)">
               <path
                 d="M 8 -96 Q 62 0 8 96"
                 stroke="#7A4924"
@@ -182,7 +182,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
                 fill="none"
                 strokeLinecap="round"
               />
-              <line x1={8} y1={-92} x2={8} y2={92} stroke="#F5EBDC" strokeWidth={2} />
+              <line x1={8} y1={-92} x2={8} y2={92} stroke="#F5EBDC" strokeWidth={2.2} />
             </g>
           )}
         </g>
@@ -210,17 +210,25 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
         {/* Optional marigold/white garland */}
         {st.garland && (
           <g>
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
-              const frac = i / 8;
-              const gx = -26 + frac * 52;
-              const gy = -280 + Math.sin(frac * Math.PI) * 76;
+            <path
+              d="M -24 -282 Q 0 -174 24 -282"
+              stroke="#B85318"
+              strokeWidth={4}
+              fill="none"
+            />
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => {
+              const frac = i / 10;
+              const gx = -24 + frac * 48;
+              const gy = -282 + Math.sin(frac * Math.PI) * 58;
               return (
                 <circle
                   key={i}
                   cx={gx}
                   cy={gy}
-                  r={7}
-                  fill={i % 2 === 0 ? '#F39C2A' : '#FFF7E4'}
+                  r={6.2}
+                  fill={i % 2 === 0 ? '#EB6D1E' : '#FFF7E4'}
+                  stroke="rgba(40,18,8,0.28)"
+                  strokeWidth={1.2}
                 />
               );
             })}
