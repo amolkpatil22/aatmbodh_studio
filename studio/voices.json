@@ -1,0 +1,95 @@
+{
+  "modelId": "eleven_v4_turbo",
+  "outputFormat": "mp3_44100_128",
+  "verifyModelNote": "Verify exact active model_id via `npm run verify:elevenlabs` (GET /v1/models). Switch modelId to `eleven_v4` only if higher expressiveness is explicitly requested (note: eleven_v4 costs 2x credits via API).",
+  "narrator": {
+    "voiceId": "uuyFQegRan8rpIQCGu9K",
+    "description": "Warm, clear storyteller with an expressive but steady pace and crisp diction.",
+    "settings": {
+      "stability": 0.45,
+      "similarity_boost": 0.78,
+      "style": 0.35,
+      "use_speaker_boost": true,
+      "speed": 1.08
+    }
+  },
+  "characters": {
+    "male_young": {
+      "voiceId": "0GX60Gc0c2xLTa6QCDkV",
+      "description": "Youthful male voice, bright and energetic with quick reactions.",
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.4,
+        "use_speaker_boost": true,
+        "speed": 1.08
+      }
+    },
+    "male_adult": {
+      "voiceId": "UuDE0Ki4TEAyPHmuPW9p",
+      "description": "Adult male voice, mid-range and conversational with confident delivery.",
+      "settings": {
+        "stability": 0.48,
+        "similarity_boost": 0.8,
+        "style": 0.3,
+        "use_speaker_boost": true,
+        "speed": 1.05
+      }
+    },
+    "male_older": {
+      "voiceId": "6RDBmepnHSilYYdPZC4W",
+      "description": "Older male voice, low and textured with a measured pace.",
+      "settings": {
+        "stability": 0.55,
+        "similarity_boost": 0.8,
+        "style": 0.25,
+        "use_speaker_boost": true,
+        "speed": 1.0
+      }
+    },
+    "female_young": {
+      "voiceId": "WrtO85aB57pmgtRyt83W",
+      "description": "Youthful female voice, light, lively and curious.",
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.38,
+        "use_speaker_boost": true,
+        "speed": 1.06
+      }
+    },
+    "female_adult": {
+      "voiceId": "jUjRbhZWoMK4aDciW36V",
+      "description": "Adult female voice, warm and clear with expressive delivery.",
+      "settings": {
+        "stability": 0.48,
+        "similarity_boost": 0.8,
+        "style": 0.32,
+        "use_speaker_boost": true,
+        "speed": 1.04
+      }
+    },
+    "female_older": {
+      "voiceId": "",
+      "description": "Older female voice, grounded and textured with a calm pace.",
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.8,
+        "style": 0.22,
+        "use_speaker_boost": true,
+        "speed": 0.98
+      }
+    },
+    "krishna": {
+      "voiceId": "Aano0MRpH01ekWzUtv60",
+      "description": "Voice for Krishna.",
+      "settings": {
+        "stability": 0.52,
+        "similarity_boost": 0.82,
+        "style": 0.32,
+        "use_speaker_boost": true,
+        "speed": 1.02
+      }
+    }
+  }
+}

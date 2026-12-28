@@ -1,0 +1,24 @@
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+credentials/
+
+# Dependencies & Build
+node_modules/
+dist/
+out/
+.remotion/
+.cache/
+
+# Heavy Generated Media (keep episode JSON, scripts, metadata, and QA reports in git)
+episodes/*/audio/cache/
+episodes/*/audio/*.wav
+episodes/*/audio/*.mp3
+episodes/*/renders/*.mp4
+episodes/*/qa/frames_*/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,43 @@
+{
+  "name": "aatmbodh-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated Sanatan storytelling, philosophy, and Vedic knowledge animation studio powered by Remotion, SVG, and ElevenLabs.",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "verify:elevenlabs": "tsx scripts/verify-elevenlabs.ts",
+    "episode:new": "tsx scripts/new-episode.ts",
+    "tts:blocks": "tsx scripts/tts-blocks.ts",
+    "audio:mix": "tsx scripts/mix-audio.ts",
+    "assets:generate": "tsx scripts/generate-shared-audio.ts",
+    "render:episode": "tsx scripts/render.ts",
+    "qa:episode": "tsx scripts/qa-tester.ts",
+    "analytics:fetch": "tsx scripts/fetch-ig-analytics.ts",
+    "drive:auth": "tsx scripts/gdrive-auth.ts",
+    "drive:upload": "tsx scripts/upload-gdrive.ts",
+    "test:unit": "tsx scripts/self-test.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.552",
+    "@remotion/google-fonts": "^4.0.552",
+    "@remotion/media-utils": "^4.0.552",
+    "dotenv": "^18.0.10",
+    "googleapis": "^191.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

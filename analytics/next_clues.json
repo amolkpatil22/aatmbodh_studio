@@ -1,0 +1,22 @@
+{
+  "updatedAt": null,
+  "source": "baseline_seed",
+  "dataConfidence": "low_no_reels_yet",
+  "winningThemes": [
+    "Hidden 'why' stories from Mahabharata / Puranas",
+    "Counter-intuitive dharma & karma paradoxes",
+    "One-line Vedic wisdom linked to modern struggles"
+  ],
+  "weakThemesToAvoid": [],
+  "recommendedFormats": ["single_short", "loop_script", "dialogue_drama"],
+  "recommendedHooks": ["paradox_question", "contrarian_fact"],
+  "sweetSpotDurationSec": [50, 72],
+  "avoidVisualMoods": [],
+  "suggestedTopicSeeds": [
+    "कुरुक्षेत्र से पहले कृष्ण ने कर्ण को असली सच क्यों बताया?",
+    "वेदों के अनुसार समय सीधी रेखा क्यों नहीं, एक चक्र है?",
+    "हनुमान जी ने अपना असली बल क्यों भुला दिया था?",
+    "गीता में श्रीकृष्ण ने सिर्फ़ कर्म नहीं, आसक्ति छोड़ने को क्यों कहा?"
+  ],
+  "notes": "Baseline seed until Instagram Reels analytics are fetched via scripts/fetch-ig-analytics.ts."
+}

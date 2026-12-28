@@ -1,0 +1,91 @@
+{
+  "studioName": "Aatmbodh Studio",
+  "defaults": {
+    "format": "short",
+    "fps": 30,
+    "short": {
+      "width": 1080,
+      "height": 1920,
+      "scriptEstimatedMaxSec": 75,
+      "hardMaxSec": 90,
+      "recommendedSweetSpotSec": [48, 72]
+    },
+    "long": {
+      "width": 1920,
+      "height": 1080,
+      "scriptEstimatedRangeSec": [165, 210],
+      "targetRangeSec": [180, 240]
+    },
+    "language": {
+      "narration": "hi",
+      "captions": "hi-Devanagari",
+      "allowLatinInScriptOrCaptions": false
+    },
+    "shortsIntro": "no-splash-hook-at-frame-0",
+    "uploadTarget": "gdrive-only"
+  },
+  "exploreExploit": {
+    "winningPatternWeight": 0.7,
+    "freshExperimentWeight": 0.3
+  },
+  "pillars": [
+    {
+      "id": "story_purana",
+      "template": "StoryPurana",
+      "label": "Stories / Puranas",
+      "rotationWeight": 0.45,
+      "description": "Untold 'why' stories from Mahabharata, Ramayana, Puranas, and Indian temple legends."
+    },
+    {
+      "id": "philosophy_gita",
+      "template": "PhilosophyGita",
+      "label": "Philosophy / Gita",
+      "rotationWeight": 0.3,
+      "description": "Deep Sanatan philosophy, Bhagavad Gita insights, mind/karma/dharma paradoxes tied to modern life."
+    },
+    {
+      "id": "veda_shloka",
+      "template": "VedaShloka",
+      "label": "Veda Knowledge / Shloka Explainer",
+      "rotationWeight": 0.25,
+      "description": "Vedas, Upanishads, Sanskrit shloka decoding, and ancient cosmology/science concepts."
+    }
+  ],
+  "scriptFormats": [
+    "single_short",
+    "loop_script",
+    "dialogue_drama",
+    "shloka_explainer",
+    "mini_series"
+  ],
+  "hookStyles": [
+    "paradox_question",
+    "contrarian_fact",
+    "cold_open_action",
+    "relatable_modern_problem",
+    "shloka_decode"
+  ],
+  "visualMoods": [
+    "aatmbodh_teal_gold",
+    "saffron_desert",
+    "emerald_forest",
+    "indigo_night",
+    "dawn_peach",
+    "cosmic_vedic"
+  ],
+  "antiRepeatRules": {
+    "avoidSamePillarBackToBack": true,
+    "avoidSameVisualMoodBackToBack": true,
+    "avoidSameScriptFormatBackToBack": true,
+    "avoidSameHookStyleWithinLast": 2,
+    "maxRollingContextEpisodes": 12
+  },
+  "ctaRules": {
+    "style": "modern_hindi_devanagari",
+    "triggerWords": ["लाइक", "कमेंट", "सब्सक्राइब", "फ़ॉलो", "शेयर"],
+    "showGlowingLogo": true
+  },
+  "seriesBadge": {
+    "enabledOnlyWhenSeriesActive": true
+  }
+}

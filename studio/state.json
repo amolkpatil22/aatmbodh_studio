@@ -1,0 +1,13 @@
+{
+  "nextEpisodeNumber": 1,
+  "rotationCursor": {
+    "pillarIndex": 0,
+    "scriptFormatIndex": 0,
+    "hookStyleIndex": 0,
+    "visualMoodIndex": 0
+  },
+  "activeSeries": null,
+  "pendingRevisions": [],
+  "lastUpdated": null,
+  "lastEpisodeFolder": null
+}
