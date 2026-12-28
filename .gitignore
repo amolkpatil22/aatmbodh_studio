@@ -1,9 +1,0 @@
-node_modules/
-.DS_Store
-.env
-.env.*
-!.env.example
-*.log
-stories/*/out/*.mp4
-stories/*/out/*.webm
-stories/*/out/*.mov
