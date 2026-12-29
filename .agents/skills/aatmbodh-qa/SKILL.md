@@ -24,6 +24,13 @@ This validates and writes `qa/report_vN.json` + extracts spot-check frames into 
 - **Version check:** Confirm latest `_vN` render, thumbnail, `grid_preview_vN.png`, `youtube_vN.txt`, `instagram_vN.txt`, and `sources_vN.md` exist and match version `N`.
 - **Metadata strictness:** Confirm `youtube_vN.txt` contains only `TITLE`, `DESCRIPTION`, `TAGS` sections; `instagram_vN.txt` contains clean caption + hashtags only.
 
+## 1b. Story Coherence & Logic Gate (Mandatory — Read Like a Viewer)
+Even if every automated check passes, read **only** the spoken Hindi lines in `script.json` top-to-bottom (ignoring `sources[]`) and **FAIL immediately** if any of these break:
+- **One Single Thread:** `title`, `hook`, `climax`, `payoff`, and `CTA` all revolve around the **same single question**.
+- **No Forced Modern Analogy:** Any everyday example must share the **exact same conflict** as the story (fail on bolted-on unrelated examples like rent money vs a divine vow).
+- **Consequence Shown:** The story reaches the real cost/turning point — never stops abruptly at a dry transaction (`"X ने Y दिया"`).
+- **Earned Ending & CTA:** The closing insight and CTA follow **directly** from what the character **actually did** (zero contradiction, zero template-forced yes/no question).
+
 ## 2. Visual Inspection (Read Extracted Images!)
 Read the extracted images in `qa/frames_vN/` plus `thumbnails/thumb_vN.png` and `thumbnails/grid_preview_vN.png`:
 - Hook frame (`0.5s`): story starts immediately, **no blank intro splash**, watermark subtle & clear.

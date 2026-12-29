@@ -23,30 +23,29 @@ description: Write modern, fast-paced, Devanagari-only Hindi scripts for Aatmbod
 - **Over-duration rule:** If real TTS audio exceeds `90s` for a short, **TRIM the script** (never distort speech speed) and regenerate only the modified block(s).
 
 ## 3. Three-Layer Hook & Selection Gate (`0–3s` — Decides Everything)
-1. **Draft 3–5 candidate hooks first** (internally) across distinct archetypes:
-   - *Personal Unfairness / Karma Question* *(channel's #1 winner — ~4× share rate vs statements)*
+1. **Draft 3–5 candidate hooks first** (internally), picking archetypes that fit the **story's actual conflict**:
    - *Paradox / Famous "Why?" Question*
+   - *Personal Unfairness / Karma Question* (only when the story is genuinely about unfairness/karma — see `analytics/next_clues.json`)
    - *Contrarian / Myth-Bust* (respectful, never lecturing devotees)
    - *Concrete Stake / Number*
    - *Shloka Contradiction*
 2. **Pick the strongest using the Pass/Fail Hook Checklist:**
-   - **4–8 spoken words** (sharp, specific noun/pain point, zero throat-clearing).
+   - **4–8 spoken words** (sharp, specific conflict, zero throat-clearing).
    - **Three layers aligned on frame `0`:** Verbal line + Visual pattern-interrupt (character/prop/action — zero logo splash) + On-screen Devanagari pill readable **with sound OFF**.
-   - **Resolves by `3s`** and **matches the real payoff** (zero bait-and-switch).
+   - **Matches the exact question answered by the story** (zero bait-and-switch, zero copy-pasting the exact same sentence as `thumbnailTitle`).
 
-## 4. Viral Storytelling Blueprint — "Human Mirror + Riddle Ladder"
-Every high-performing Reel optimizes for **interaction rate + likes/reach + DM shares + saves** (not passive watch time alone):
-1. **Hook (`0–3s`):** 4–8 word unfairness/relationship/paradox question.
-2. **Human Mirror *Before* Scripture (`3–10s`):** Make the viewer feel *"यह तो मेरी कहानी है!"* before introducing ancient text (relatable struggle, betrayal, patience, family karma — **never** preach or criticize devotees).
-3. **Open-Loop Retention Staircase (`10–38s`):** Every `10–15s`, answer one mini-question and open the next (*"पर असली झटका अभी बाकी था…"*, *"यहीं पर सबसे बड़ा सवाल उठा…"*). Anchor abstract ideas in **concrete visual props/metaphors** (seesaw, glowing clue, apparition, map).
-4. **Full-Circle Emotional Payoff (`38–60s`):** Drop pace/volume slightly (`[softly]`, `[serious]`, `[hushed tone]`) for the real answer, sacrifice, or Gita/Purana truth. **Always deliver the complete payoff inside *this* video** (respectful, zero gore).
-5. **ONE Non-Bait CTA (`60–72s`):** Avoid fake `"पार्ट 2"` traps and avoid stacking 4 asks ("लाइक कमेंट शेयर फ़ॉलो सब करो") — **stacking dilutes every action** and engagement-bait phrasing suppresses reach!
-   - Pick **ONE** primary ask matched to the video's emotion (rotate across episodes) and set `ctaLogoReveal: true`:
-     - **Named-person DM Share** *(top cold-reach signal)*: *"इसे उस एक इंसान को शेयर करें जो आज चुपचाप सब सह रहा है।"*
-     - **Save** *(courage/utility)*: *"इसे सेव कर लें — मुश्किल वक्त में यही बात काम आएगी।"*
-     - **Relate / Like** *(top view driver on this channel)*: *"अगर आपने भी यह सच जिया है, तो दिल से लाइक करें।"*
-     - **Stance / Binary Comment** *(high debate)*: *"कमेंट में लिखें — हाँ या ना?"* / *"1 या 2?"*
-     - **Long-form bridge** *(YT Shorts only when a matching `16:9` exists)*: *"पूरी कहानी हमारे चैनल पर देखें।"*
+## 4. Storytelling Blueprint — One Thread, Real Consequence, Earned Ending
+Every high-performing Reel optimizes for **emotional resonance + interaction rate (likes/reach, DM shares, saves)** — **never** by ticking formula boxes disconnected from the plot:
+1. **One Single Thread:** `title`, `hook`, `climax`, `payoff`, and `CTA` must **all** revolve around the **exact same single question**. If they ask 2–3 different questions, throw out the extra thread.
+2. **Human Emotion — Never Forced Analogies:** Open with a relatable human feeling **inside the story itself** (betrayal, unfairness, pride, keeping a vow, hard trade-off, sacrifice). **Only** add a modern everyday example if a viewer would say *"yes, that is literally the exact same conflict."* Never staple an unrelated scenario (like lending rent money) onto a mythic tale.
+3. **Escalation & Real Consequence:** Move briskly through open loops (*"पर असली झटका यह था…"*, *"यहीं सबसे बड़ी क़ीमत चुकानी पड़ी…"*). **Never stop at a dry transaction** (`"X ने Y दिया"`) — show the **turning point or cost** that makes the viewer feel why it mattered (and verify that consequence verse too!).
+4. **Earned Ending (Zero Contradiction):** Every closing thought must follow **directly** from what the character **actually did and paid**. Never tack on a generic self-help tip that contradicts the story (e.g., if the hero refused to say no, never end with *"learn to say no"*). A sharp, emotionally true *"why"* reveal beats a forced life lesson every time.
+5. **ONE Non-Bait CTA:** Avoid fake `"पार्ट 2"` traps and avoid stacking multiple asks (stacking dilutes every action). Pick **ONE** ask that **grows naturally out of the story's own dilemma/emotion** (never force a random yes/no template that doesn't fit the plot) and set `ctaLogoReveal: true`:
+   - **DM Share:** *"इसे उस एक इंसान को शेयर करें जो…"* (only when relatable to someone specific).
+   - **Save:** *"इसे सेव कर लें — …"* (only for real courage/practice/reference value).
+   - **Like:** simple emotional resonance prompt.
+   - **Story-grounded Comment Question:** ask a genuine debate/perspective question directly tied to the hero's real choice (e.g., *"ज़िद थी या महानता?"* — never a disconnected prompt).
+   - **Long-form bridge** *(YT Shorts only when a matching `16:9` exists)*: *"पूरी कहानी हमारे चैनल पर देखें।"*
    - *Rule:* Never put `"सब्सक्राइब"` in Instagram-only lines/captions!
 
 ## 5. Supported Script Formats
@@ -76,7 +75,7 @@ L5              उन्होंने कहा — धर्म का र�
 L6 [softly]     लेकिन अंत में सुकून… केवल उसी को मिलता है जिसका मन साफ़ हो।         (180 ms)
 L7 [warm]       अगर आपने भी यह सच जिया है, तो इसे उस एक दोस्त को शेयर करें।         (0 ms, ctaLogoReveal: true)
 ```
-*(Notice: 4–8 word question hook → human mirror → open loop → ancient proof → one 520 ms pause → quiet payoff → ONE non-bait named-person DM share CTA.)*
+*(Notice: every single line serves ONE thread — zero bolted-on unrelated example, one 520 ms reveal beat, and an ending/CTA that follows directly from the story.)*
 
 ## 8. Mandatory Fact-Check, Evidence & Source Attribution (STRICT)
 Whenever a script mentions **history, mythology, deities, lineages, dates, temple legends, Sanskrit shlokas, or scriptures**:
@@ -90,8 +89,9 @@ Whenever a script mentions **history, mythology, deities, lineages, dates, templ
 4. **If unverifiable, remove or soften** — never present an unchecked claim as absolute fact.
 
 ## 9. `script.json` Pre-TTS Checklist
+- **Cold Read-Through Gate (MANDATORY):** Read *only* the spoken Hindi lines top-to-bottom as a first-time viewer (ignoring `sources[]` and checklists). Does every line follow logically from the previous line? Do `title`, `hook`, `climax`, `payoff`, and `CTA` all serve **one single question**? Does the ending follow directly from what the character **actually did and paid**? If ANY transition feels forced, disconnected, or contradictory, **rewrite before saving**.
 - Line-based entries (`tts-blocks.ts` auto-merges contiguous same-speaker lines into blocks).
 - `highlightWords`: 1–2 punchy nouns/twist verbs per chunk (never filler words like `का`, `है`, `के`).
 - Zero Latin letters outside `[audio tags]`.
 - Estimated duration `<= 75s` (Shorts, ignoring `[tags]`) / `165–210s` (Long-form).
-- `sources[]` verified with zero `TODO` placeholders + `sources_vN.md` written.
+- `sources[]` verified with zero `TODO` placeholders + `sources_vN.md` written (including consequence claims, not just the middle verse).

@@ -11,7 +11,7 @@
   "weakThemesToAvoid": [
     "Preachy critiques of everyday rituals/fasting (Ekadashi chips: 3.4k views, 14.13s WT, 2.35% lk/r)",
     "Defensive English-mixed mythbusting ('Idol Worshippers': 5.0k views, 0.62% sh)",
-    "Pure Purana/folk stories without a modern pain-point mirror (Yayati 0.52% sh/sv, Vivah Panchami 0.42% sh)",
+    "Pure Purana/folk summaries with no relatable human emotion inside the story (betrayal, unfairness, sacrifice, vow) — never bolt on unrelated modern examples (Yayati 0.52% sh/sv, Vivah Panchami 0.42% sh)",
     "Occult/fear tantra hooks (3–4 AM: 1.45 V/R replays but 0.58% sh, 0.67% sv)"
   ],
   "recommendedFormats": [
@@ -32,5 +32,5 @@
     "प्रार्थना करने पर भी कुछ लोगों की ज़िंदगी क्यों नहीं बदलती? | भाग 1",
     "क्या मरने के बाद परिवार वाले वाक़ई हमारा ऋण चुकाते हैं? | गरुड़ पुराण का रहस्य"
   ],
-  "notes": "Post 1 Reel/day near 12:00–12:30 IST (avoid double-posting). Top 5 Reels = 76% of 2.45M views; short question hooks drove ~4x higher share rates than statements. Keep Part 1–2 arcs tight (stop before Part 3 fatigue), use specific comment prompts ('Part 2'/'हाँ या ना'), mix Devanagari+clean English hashtags, and never leak 'सब्सक्राइब' into IG captions. Log durations/visualMoods in episode_log.json going forward."
+  "notes": "Post 1 Reel/day near 12:00–12:30 IST (avoid double-posting). Top 5 Reels = 76% of 2.45M views; short question hooks drove ~4x higher share rates than statements. Keep Part 1–2 arcs tight (stop before Part 3 fatigue), use a natural comment prompt grounded in the story itself, mix Devanagari+clean English hashtags, and never leak 'सब्सक्राइब' into IG captions. Log durations/visualMoods in episode_log.json going forward."
 }
