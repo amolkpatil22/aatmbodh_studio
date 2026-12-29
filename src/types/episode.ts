@@ -44,11 +44,20 @@ export const CameraPresetSchema = z.enum([
   'pullOutReveal',
   'panLeft',
   'panRight',
+  'whipPanLeft',
+  'whipPanRight',
   'closeUpLeft',
   'closeUpRight',
   'punchIn',
 ]);
 export type CameraPreset = z.infer<typeof CameraPresetSchema>;
+
+export const CameraKeyframeSchema = z.object({
+  x: z.number().min(0.1).max(0.9),
+  y: z.number().min(0.2).max(0.85),
+  zoom: z.number().min(1.0).max(2.2),
+});
+export type CameraKeyframe = z.infer<typeof CameraKeyframeSchema>;
 
 export const CharacterExpressionSchema = z.enum([
   'calm',
@@ -197,7 +206,10 @@ export const StoryboardSceneSchema = z.object({
     .default('meadow'),
   camera: CameraPresetSchema.default('wide'),
   cameraTargetX: z.number().default(0.5),
-  cameraTargetY: z.number().default(0.52),
+  cameraTargetY: z.number().default(0.56),
+  cameraFrom: CameraKeyframeSchema.optional(),
+  cameraTo: CameraKeyframeSchema.optional(),
+  cameraShake: z.boolean().optional(),
   transition: z.enum(['cut', 'crossfade']).default('crossfade'),
   transitionDurSec: z.number().min(0.1).max(1.5).default(0.45),
   particles: z

@@ -42,35 +42,38 @@ const SceneView: React.FC<{
       sceneEndSec={scene.endSec}
       targetX={scene.cameraTargetX}
       targetY={scene.cameraTargetY}
+      cameraFrom={scene.cameraFrom}
+      cameraTo={scene.cameraTo}
+      cameraShake={scene.cameraShake}
     >
-      {/* Depth 0.2 — Sky & sun */}
-      <ParallaxLayer depth={0.2}>
+      {/* Depth 0.2 — Sky & sun (overscanned to guarantee zero edge gaps on pans) */}
+      <ParallaxLayer depth={0.2} bleed={1.16}>
         <SkyBackdrop mood={scene.mood} />
       </ParallaxLayer>
 
       {/* Depth 0.28 — Distant hills / temple / cosmos rings */}
-      <ParallaxLayer depth={0.28}>
+      <ParallaxLayer depth={0.28} bleed={1.18}>
         <Landscapes mood={scene.mood} kind={scene.landscape} layer="far" />
       </ParallaxLayer>
 
       {scene.sunbeams && (
-        <ParallaxLayer depth={0.35}>
+        <ParallaxLayer depth={0.35} bleed={1.18}>
           <Sunbeams color={palette.sun} opacity={palette.dark ? 0.08 : 0.14} />
         </ParallaxLayer>
       )}
 
       {/* Depth 0.55 — Midground hills, camp tents, trees */}
-      <ParallaxLayer depth={0.55}>
+      <ParallaxLayer depth={0.55} bleed={1.18}>
         <Landscapes mood={scene.mood} kind={scene.landscape} layer="mid" />
       </ParallaxLayer>
 
       {/* Atmospheric particles behind foreground cards/explainers for crisp text legibility */}
-      <ParallaxLayer depth={0.78}>
+      <ParallaxLayer depth={0.78} bleed={1.12}>
         <Particles kind={scene.particles} color={palette.particle} />
       </ParallaxLayer>
 
       {/* Depth 1.0 — Ground + characters + explainer props */}
-      <ParallaxLayer depth={1.0}>
+      <ParallaxLayer depth={1.0} bleed={1.04}>
         <Landscapes mood={scene.mood} kind={scene.landscape} layer="ground" />
 
         {scene.explainer && (
@@ -156,6 +159,11 @@ const SceneView: React.FC<{
             );
           })}
         </svg>
+      </ParallaxLayer>
+
+      {/* Depth 1.25 — Foreground grass silhouettes moving faster for genuine 2.5D storybook depth */}
+      <ParallaxLayer depth={1.25} bleed={1.12}>
+        <Landscapes mood={scene.mood} kind={scene.landscape} layer="foreground" />
       </ParallaxLayer>
     </Camera25D>
   );

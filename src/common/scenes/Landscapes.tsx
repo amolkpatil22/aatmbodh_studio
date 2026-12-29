@@ -6,7 +6,7 @@ import type { VisualMood } from '../../types/episode';
 interface LandscapeProps {
   mood: VisualMood;
   kind: 'desert' | 'meadow' | 'night_camp' | 'dawn_hills' | 'temple' | 'cosmos';
-  layer: 'far' | 'mid' | 'ground';
+  layer: 'far' | 'mid' | 'ground' | 'foreground';
 }
 
 export const Landscapes: React.FC<LandscapeProps> = ({ mood, kind, layer }) => {
@@ -86,6 +86,23 @@ export const Landscapes: React.FC<LandscapeProps> = ({ mood, kind, layer }) => {
               fill={p.groundTop}
             />
             <rect x="-120" y="845" width="1460" height="160" fill={p.groundBottom} />
+          </g>
+        )}
+
+        {layer === 'foreground' && kind !== 'cosmos' && (
+          <g opacity={0.42}>
+            {[
+              { x: 40, s: 1.0 },
+              { x: 185, s: 0.72 },
+              { x: 960, s: 0.85 },
+              { x: 1120, s: 1.1 },
+            ].map((tuft, idx) => (
+              <g key={idx} transform={`translate(${tuft.x}, 995) scale(${tuft.s})`} fill={p.groundBottom}>
+                <path d="M -28 20 Q -18 -54 -4 -84 Q 4 -34 10 20 Z" />
+                <path d="M -4 20 Q 12 -64 34 -96 Q 22 -32 24 20 Z" />
+                <path d="M -44 20 Q -48 -42 -66 -68 Q -34 -34 -22 20 Z" />
+              </g>
+            ))}
           </g>
         )}
       </svg>

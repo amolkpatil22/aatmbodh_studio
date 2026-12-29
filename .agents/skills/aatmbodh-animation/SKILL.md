@@ -20,14 +20,24 @@ description: Design 2D vector SVG scenes, reusable character rigs, 2.5D multipla
 - **CTA Magical Logo Reveal:** When narration asks to `लाइक / कमेंट / सब्सक्राइब / फ़ॉलो` (`ctaLogoReveal: true`), render `<LogoRevealCTA />` with glowing golden halo, rotating dashed ring, shimmer sweep, orbiting sparks, and golden pill CTA.
 - **Long-form (`16:9`):** Optional `2–2.5s` `<LongFormSting />` right *after* a `5–8s` cold-open hook.
 
-## 3. 2.5D Multiplane Camera Choreography (Reference-Reel Pacing)
+## 3. 2.5D Multiplane Camera Choreography (Director Shot Matrix)
 Never leave a frame dead-static or monotonous:
 - **Shot-pacing rule:** Reframe or shift camera **every `3.0–4.5` seconds** maximum on Shorts (`5–7s` on Long-form).
-- **Dialogue shot/reverse-shot:** Automatically alternate **`wide` → `closeUpLeft` → `closeUpRight` → `wide`** on speaker turns inside the same stage so viewers feel conversational energy.
-- **Reserve `punchIn` for the twist clue:** Use snappy `punchIn` *only* on the key visual reveal (e.g. glowing leaf under foot, hidden symbol, key shloka word).
-- **Camera presets (`<Camera25D />`):**
-  - `wide` (establishing two-shot), `pushIn` (gentle dolly-in during tension/pause), `pullOutReveal` (tight → wide payoff), `panLeft` / `panRight` (tracking across stage), `closeUpLeft` / `closeUpRight` (active speaker), `punchIn` (snap reveal).
-- **Multiplane depth multipliers (`<ParallaxLayer />`):** Sky/sun/distant hills `0.2`, midground hills/trees/tents `0.55`, atmosphere particles `0.78` (behind text cards!), characters/ground/props `1.0`.
+- **Beat-to-Camera Shot Matrix:**
+  | Story Beat | Recommended Camera | Notes |
+  |---|---|---|
+  | **Hook (`0–3s`)** | `pushIn` (or `wide` → fast `pushIn`) | Pull viewer immediately into the mystery |
+  | **World / Setup** | `pullOutReveal` or `panRight` / `panLeft` | Establish environment & characters smoothly |
+  | **Dialogue** | `wide` → `closeUpLeft` → `closeUpRight` → `wide` | Use `transition: "cut"` inside same stage; alternate speakers |
+  | **Fast Reveal / Shift** | `whipPanRight` / `whipPanLeft` | Quick energy jump between two distant positions |
+  | **Twist Clue** | **`punchIn`** (+ optional `cameraShake: true`) | Reserve strictly for the key clue/reveal (e.g. glowing leaf, bow release, thunder) |
+  | **Emotional Climax** | Slow `pushIn` (`1.05 → 1.24×`) | Quiet intimate framing; pair with `indigo_night` + `fireflies` |
+  | **Modern Anchor / Map** | `wide` or `pullOutReveal` | Let `<MapOutline />` or walking devotees breathe |
+  | **CTA Logo Reveal** | `pullOutReveal` | Gives golden halo & sparkles room to shine |
+- **180° Eye-Line Continuity Rule:** Keep Speaker A on stage-left facing `right` and Speaker B on stage-right facing `left` across shot/reverse-shot cuts so viewers never get disoriented.
+- **Vertical Framing & Caption Clearance (`9:16`):** Character heads sit around **`Y ≈ 0.54–0.58`**; keep `cameraTargetY` near **`0.56`** on close-ups so eyes remain clearly *below* the top `11.5%` caption pill (never clip faces under captions!).
+- **Custom Continuous Keyframes:** Pass `cameraFrom: { x, y, zoom }` and `cameraTo: { x, y, zoom }` whenever a scene needs a bespoke continuous dolly/pan across one stage (all transforms are edge-clamped automatically — zero blank side gaps).
+- **Multiplane depth multipliers (`<ParallaxLayer />`):** Sky/sun `0.2`, far hills `0.28`, midground hills/trees/tents `0.55`, particles `0.78` (behind text cards!), characters/ground/props `1.0`, foreground grass silhouettes `1.25`.
 - **Smooth scene transitions:** Use **`transition: "crossfade"` (`0.35–0.6s`)** between mood/location shifts (e.g., daylight meadow → starry indigo night) and **`transition: "cut"`** only for crisp same-stage shot/reverse-shot cuts!
 
 ## 4. "Show, Don't Just Stand & Talk" — Visual Metaphor Rules
