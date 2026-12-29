@@ -69,6 +69,29 @@ function main() {
     detail: latinHits.length === 0 ? 'Zero Latin letters in script, thumbnail, or on-screen labels.' : `Found Latin tokens: ${latinHits.join(', ')}`,
   });
 
+  // 1b. Fact-check & source proof check (must cite verified scripture/historical/folk source)
+  const validSources = script.sources.filter(
+    (s) =>
+      s.text.trim().length > 0 &&
+      s.ref.trim().length > 0 &&
+      s.verifiedNote.trim().length > 0 &&
+      !/TODO:/i.test(s.text) &&
+      !/TODO:/i.test(s.ref) &&
+      !/TODO:/i.test(s.verifiedNote),
+  );
+  const shlokaHasScripture =
+    !script.shloka || validSources.some((s) => s.category === 'scripture');
+  checks.push({
+    name: 'sources_and_proof',
+    passed: validSources.length >= 1 && shlokaHasScripture,
+    detail:
+      validSources.length >= 1 && shlokaHasScripture
+        ? `${validSources.length} verified source(s): ${validSources.map((s) => `${s.text} (${s.ref}) [${s.category}]`).join('; ')}`
+        : !shlokaHasScripture
+          ? 'Episode includes a Sanskrit shloka but has no verified "scripture" source entry.'
+          : 'Missing verified sources[] entries (or unfinished TODO placeholders).',
+  });
+
   // 2. Render file & ffprobe checks
   const videoPath = path.join(episodeDir, 'renders', `${slug}_v${version}.mp4`);
   if (!fs.existsSync(videoPath)) {

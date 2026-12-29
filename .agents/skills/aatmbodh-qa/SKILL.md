@@ -19,8 +19,9 @@ This validates and writes `qa/report_vN.json` + extracts spot-check frames into 
 - **Hard duration cap:** Short **strictly `< 90s`** (`1:30`); Long **`180–240s`**.
 - **Loudness:** Integrated loudness close to **`-14 LUFS`** (warn/fail if wildly off, e.g. outside `-16` to `-12 LUFS`, or clipping).
 - **Silence check:** Flag unnatural dead-air gaps (`> 1.5s`) in narration.
-- **Devanagari-only check:** Verify `script.json` spoken text & captions contain **zero Latin letters** (`A-Za-z`).
-- **Version check:** Confirm latest `_vN` render, thumbnail, `grid_preview_vN.png`, `youtube_vN.txt`, and `instagram_vN.txt` all exist and match version `N`.
+- **Devanagari-only check:** Verify `script.json` spoken text & on-screen labels contain **zero Latin letters** (`A-Za-z`) outside `[audio tags]`.
+- **Sources & Proof check:** Verify `script.json` `sources[]` has >= 1 verified entry (no `TODO` placeholders; required `scripture` source if a Sanskrit `shloka` is shown). Spot-check that narration does **not** over-claim a `folk_tradition` tale as core scripture, and confirm `sources_vN.md` matches the claims.
+- **Version check:** Confirm latest `_vN` render, thumbnail, `grid_preview_vN.png`, `youtube_vN.txt`, `instagram_vN.txt`, and `sources_vN.md` exist and match version `N`.
 - **Metadata strictness:** Confirm `youtube_vN.txt` contains only `TITLE`, `DESCRIPTION`, `TAGS` sections; `instagram_vN.txt` contains clean caption + hashtags only.
 
 ## 2. Visual Inspection (Read Extracted Images!)

@@ -64,6 +64,14 @@ function main() {
     seriesId: state.activeSeries?.id ?? null,
     seriesLabel,
     estimatedDurationSec: format === 'short' ? 60 : 195,
+    sources: [
+      {
+        text: 'TODO: exact scripture / historical work',
+        ref: 'TODO: parva/adhyaya/shloka or लोक परंपरा',
+        category: 'scripture',
+        verifiedNote: 'TODO: verify claim via web search before running TTS.',
+      },
+    ],
     thumbnailTitle: 'यहाँ छोटा हुक शीर्षक',
     lines: [
       {

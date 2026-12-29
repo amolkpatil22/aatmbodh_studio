@@ -19,6 +19,14 @@ export const SAMPLE_SHORT_PROPS: EpisodeRenderProps = {
     seriesId: null,
     seriesLabel: null,
     estimatedDurationSec: 12,
+    sources: [
+      {
+        text: 'स्कंद पुराण (माहेश्वर खण्ड, कौमारिका खण्ड)',
+        ref: 'बर्बरीक प्रसंग / लोक परंपरा (खाटू श्याम)',
+        category: 'folk_tradition',
+        verifiedNote: 'Preview sample only — verify exact chapter/verse before publishing a live episode.',
+      },
+    ],
     thumbnailTitle: 'सिर्फ़ तीन बाण का रहस्य!',
     lines: [
       {

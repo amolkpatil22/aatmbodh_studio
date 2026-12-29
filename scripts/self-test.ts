@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { EpisodeScriptSchema } from '../src/types/episode';
 import { alignmentToWords, buildSpeakerBlocks } from './lib/blocks';
 import { findLatinLetters, formatTimestampFolder, slugify } from './lib/utils';
 import { loadVoicesConfig, resolveSpeakerVoice } from './lib/voices';
@@ -72,6 +73,39 @@ function run() {
   // Timestamp & slug helper
   assert.match(formatTimestampFolder(new Date('2026-12-28T22:45:00')), /^\d{8}-\d{4}$/);
   assert.equal(slugify('Khatu Shyam Story!'), 'khatu-shyam-story');
+
+  // Fact-check sources[] schema must reject missing/empty sources
+  const baseScript = {
+    episodeId: 'EP001',
+    folderName: '20261229-2200_test',
+    slug: 'test',
+    title: 'परीक्षण',
+    format: 'short' as const,
+    pillar: 'story_purana' as const,
+    scriptFormat: 'single_short' as const,
+    hookStyle: 'paradox_question' as const,
+    isLoop: false,
+    visualMood: 'aatmbodh_teal_gold' as const,
+    seriesId: null,
+    seriesLabel: null,
+    estimatedDurationSec: 55,
+    thumbnailTitle: 'असली सच',
+    lines: [{ id: 'l1', speaker: 'narrator', text: 'क्या यह सच है?', pauseAfterMs: 120 }],
+  };
+  assert.throws(() => EpisodeScriptSchema.parse({ ...baseScript, sources: [] }));
+  assert.doesNotThrow(() =>
+    EpisodeScriptSchema.parse({
+      ...baseScript,
+      sources: [
+        {
+          text: 'श्रीमद्भगवद्गीता',
+          ref: 'अध्याय 2, श्लोक 47',
+          category: 'scripture',
+          verifiedNote: 'कर्मयोग का मूल सिद्धांत',
+        },
+      ],
+    }),
+  );
 
   console.log('ALL STUDIO SELF-TESTS PASSED.');
 }

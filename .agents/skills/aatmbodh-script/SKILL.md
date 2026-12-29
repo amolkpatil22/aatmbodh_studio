@@ -47,8 +47,21 @@ Use inline English `[director tags]` sparingly — **they are performed, never s
   - Do **NOT** use SFX foley tags (`[gong]`, `[applause]`) — use our real cached `assets/sfx/` cues in `storyboard.json` instead!
   - **Pause choreography:** Use brisk `pauseAfterMs: 120–180` between normal lines. Reserve **one intentional `450–650 ms` beat** (plus inline `...`!) strictly **right before the big name/twist reveal** *(e.g. `नाम था... [slowly] बर्बरीक।`)*!
 
-## 6. "Visual-First" Scripting & `script.json` Checklist
+## 6. Mandatory Fact-Check, Evidence & Source Attribution (STRICT)
+Whenever a script mentions **history, mythology, deities, lineages, dates, temple legends, Sanskrit shlokas, or scriptures**:
+1. **Web-verify BEFORE writing:** Never rely on memory for chapter/parva/kanda/shloka numbers, Sanskrit wording, historical dates, or who said what. Run targeted web checks against reliable texts/translations.
+2. **Zero invented verses or misattributed stories:**
+   - Never fabricate a Sanskrit shloka or guess a chapter/verse number.
+   - Distinguish **exact source type** in `script.json` → `sources[]` (required, minimum 1 verified entry):
+     - **`scripture`** — exact text + `parva/kanda/adhyaya/shloka` (e.g. `श्रीमद्भगवद्गीता`, `अध्याय 2, श्लोक 47`).
+     - **`historical`** — verified historical record, inscription, or scholarly source.
+     - **`folk_tradition`** — regional / popular retelling or later Purana tradition (e.g. say *"लोक मान्यता के अनुसार…"* or *"पुराणों में वर्णित…"* — **never** falsely attribute a later/folk tale to Valmiki Ramayana or Vyasa's critical Mahabharata!).
+     - **`philosophical_interpretation`** — modern reflection or moral lesson derived from a concept.
+3. **Keep proof written on disk:** Save a concise `episodes/<folder>/sources_vN.md` summarizing each claim, its exact citation/verse, category, short proof excerpt, and verified `proofUrl` (keeps strict `youtube_vN.txt` / `instagram_vN.txt` untouched while giving ready proof for viewer comments!).
+4. **If unverifiable, remove or soften:** If a claim or verse cannot be verified cleanly, **drop it** or explicitly qualify it rather than stating it as absolute fact.
+
+## 7. "Visual-First" Scripting & `script.json` Checklist
 - Write lines that invite **visual acting or metaphor** — add a `visualNote` mental cue when planning `storyboard.json` (never dry monologue paragraphs).
 - Mark `highlightWords` on **1–2 punchy keywords per chunk** (nouns/twist verbs, not filler words like `का`, `है`, `के`).
 - Keep `script.json` **line-based** (`tts-blocks.ts` merges consecutive same-speaker lines into contiguous blocks automatically).
-- Proofread every Devanagari word, verify `<= 75s` estimated duration (ignoring `[tags]`), and confirm zero stray Latin words outside `[...]`.
+- Proofread every Devanagari word, confirm `sources[]` is filled with zero `TODO`s (+ `sources_vN.md` written), verify `<= 75s` estimated duration (ignoring `[tags]`), and confirm zero stray Latin words outside `[...]`.

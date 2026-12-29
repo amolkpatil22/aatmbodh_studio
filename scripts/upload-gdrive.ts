@@ -14,6 +14,7 @@ const MIME_MAP: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.txt': 'text/plain',
+  '.md': 'text/markdown',
   '.json': 'application/json',
 };
 
@@ -68,6 +69,7 @@ async function main() {
     path.join(episodeDir, 'thumbnails', `grid_preview_v${version}.png`),
     path.join(episodeDir, 'metadata', `youtube_v${version}.txt`),
     path.join(episodeDir, 'metadata', `instagram_v${version}.txt`),
+    path.join(episodeDir, 'sources_v' + version + '.md'),
   ].filter((p) => fs.existsSync(p));
 
   const rawClient = readJson<{

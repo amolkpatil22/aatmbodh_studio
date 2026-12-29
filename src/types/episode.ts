@@ -97,6 +97,23 @@ export const ScriptLineSchema = z.object({
 });
 export type ScriptLine = z.infer<typeof ScriptLineSchema>;
 
+export const SourceCategorySchema = z.enum([
+  'scripture',
+  'historical',
+  'folk_tradition',
+  'philosophical_interpretation',
+]);
+export type SourceCategory = z.infer<typeof SourceCategorySchema>;
+
+export const EpisodeSourceSchema = z.object({
+  text: z.string().min(1), // e.g. श्रीमद्भगवद्गीता, स्कंद पुराण, Valmiki Ramayana
+  ref: z.string().min(1), // e.g. अध्याय 2, श्लोक 47 OR "लोक परंपरा"
+  category: SourceCategorySchema,
+  verifiedNote: z.string().min(1), // short proof note explaining what this source supports
+  proofUrl: z.string().url().optional(),
+});
+export type EpisodeSource = z.infer<typeof EpisodeSourceSchema>;
+
 export const EpisodeScriptSchema = z.object({
   episodeId: z.string().min(1),
   folderName: z.string().min(1),
@@ -111,6 +128,7 @@ export const EpisodeScriptSchema = z.object({
   seriesId: z.string().nullable().default(null),
   seriesLabel: z.string().nullable().default(null),
   estimatedDurationSec: z.number().positive(),
+  sources: z.array(EpisodeSourceSchema).min(1),
   shloka: z
     .object({
       sanskrit: z.string(),

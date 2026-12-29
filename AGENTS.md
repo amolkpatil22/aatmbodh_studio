@@ -47,6 +47,7 @@ Each domain below has its own dedicated rule file under `.agents/skills/`:
   - **Devanagari ONLY** for spoken words — even English words (`लाइक`, `कमेंट`, `सब्सक्राइब`, `फ़ॉलो`, `शेयर`, `स्टोरी`) must be written in Devanagari. Inline ElevenLabs v4 Turbo `[audio tags]` (e.g. `[softly]`, `[whispers]`, `[building]`) are allowed sparingly and auto-stripped from captions/QA.
   - Default **Short-form (`9:16`)**: estimated script duration **max `1:15` (`75s`)** so real audio never crosses **`1:30` (`90s`)**.
   - **Long-form (`16:9`)** only when explicitly asked: **`3–4 min`** (`180–240s`; script estimate `2:45–3:30`).
+  - **Fact-check & proof MANDATORY:** Web-verify every historical/mythological/verse claim before scripting; populate `script.json` `sources[]` (labeling `scripture` vs `historical` vs `folk_tradition` vs `philosophical_interpretation`) + `sources_vN.md`. Never fabricate shlokas or misattribute folk tales as core scripture.
 - **Animation & Camera Rules:** `.agents/skills/aatmbodh-animation/SKILL.md`
   - **Remotion + React + SVG** at **`30 fps`** (all motion time-based via `frame / fps`).
   - **2.5D Multiplane Camera Rig** (`pushIn`, `pullOutReveal`, `pan`, `shotReverseShot`, `punchIn`, smooth cubic bezier easing).

@@ -1,22 +1,36 @@
 {
-  "updatedAt": null,
-  "source": "baseline_seed",
-  "dataConfidence": "low_no_reels_yet",
+  "updatedAt": "2026-12-29T16:20:45Z",
+  "source": "instagram_graph_api_25_reels",
+  "dataConfidence": "high_metrics_no_duration_or_visual_logs",
   "winningThemes": [
-    "Hidden 'why' stories from Mahabharata / Puranas",
-    "Counter-intuitive dharma & karma paradoxes",
-    "One-line Vedic wisdom linked to modern struggles"
+    "Life unfairness & karma paradoxes ('honest suffer, wrongdoers prosper' — 995k & 263k views)",
+    "Past-life bonds & generational family karma (Rinanubandh 322k/103k, parents' karma 155k/126k)",
+    "Relatable betrayal & being misunderstood by own people (88k at 2.46% sh, 47.5k at 3.22% sh)",
+    "Actionable 3-step Vedic/daily practices for saves (2.75%–3.86% saved/views)"
   ],
-  "weakThemesToAvoid": [],
-  "recommendedFormats": ["single_short", "loop_script", "dialogue_drama"],
-  "recommendedHooks": ["paradox_question", "contrarian_fact"],
-  "sweetSpotDurationSec": [50, 72],
+  "weakThemesToAvoid": [
+    "Preachy critiques of everyday rituals/fasting (Ekadashi chips: 3.4k views, 14.13s WT, 2.35% lk/r)",
+    "Defensive English-mixed mythbusting ('Idol Worshippers': 5.0k views, 0.62% sh)",
+    "Pure Purana/folk stories without a modern pain-point mirror (Yayati 0.52% sh/sv, Vivah Panchami 0.42% sh)",
+    "Occult/fear tantra hooks (3–4 AM: 1.45 V/R replays but 0.58% sh, 0.67% sv)"
+  ],
+  "recommendedFormats": [
+    "single_short",
+    "mini_series",
+    "loop_script"
+  ],
+  "recommendedHooks": [
+    "paradox_question",
+    "relatable_modern_problem",
+    "contrarian_fact"
+  ],
+  "sweetSpotDurationSec": [45, 65],
   "avoidVisualMoods": [],
   "suggestedTopicSeeds": [
-    "कुरुक्षेत्र से पहले कृष्ण ने कर्ण को असली सच क्यों बताया?",
-    "वेदों के अनुसार समय सीधी रेखा क्यों नहीं, एक चक्र है?",
-    "हनुमान जी ने अपना असली बल क्यों भुला दिया था?",
-    "गीता में श्रीकृष्ण ने सिर्फ़ कर्म नहीं, आसक्ति छोड़ने को क्यों कहा?"
+    "अच्छे लोगों का ही बार-बार इस्तेमाल क्यों होता है? | गीता और नीति का कड़वा सच",
+    "दूसरों के लिए सब कुछ करने पर भी धोखा क्यों मिलता है? | कर्म का अनकहा नियम",
+    "प्रार्थना करने पर भी कुछ लोगों की ज़िंदगी क्यों नहीं बदलती? | भाग 1",
+    "क्या मरने के बाद परिवार वाले वाक़ई हमारा ऋण चुकाते हैं? | गरुड़ पुराण का रहस्य"
   ],
-  "notes": "Baseline seed until Instagram Reels analytics are fetched via scripts/fetch-ig-analytics.ts."
+  "notes": "Post 1 Reel/day near 12:00–12:30 IST (avoid double-posting). Top 5 Reels = 76% of 2.45M views; short question hooks drove ~4x higher share rates than statements. Keep Part 1–2 arcs tight (stop before Part 3 fatigue), use specific comment prompts ('Part 2'/'हाँ या ना'), mix Devanagari+clean English hashtags, and never leak 'सब्सक्राइब' into IG captions. Log durations/visualMoods in episode_log.json going forward."
 }
