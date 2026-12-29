@@ -1,7 +1,7 @@
 {
   "modelId": "eleven_v4_turbo",
   "outputFormat": "mp3_44100_128",
-  "verifyModelNote": "Verify exact active model_id via `npm run verify:elevenlabs` (GET /v1/models). Switch modelId to `eleven_v4` only if higher expressiveness is explicitly requested (note: eleven_v4 costs 2x credits via API).",
+  "verifyModelNote": "Verify exact active model_id via `npm run verify:elevenlabs` (GET /v1/models). Switch modelId to `eleven_v4` only if explicitly requested.",
   "narrator": {
     "voiceId": "uuyFQegRan8rpIQCGu9K",
     "description": "Warm, clear storyteller with an expressive but steady pace and crisp diction.",

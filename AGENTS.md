@@ -1,7 +1,7 @@
 # Aatmbodh Studio — Master Agent Instructions
 
 > Vendor-neutral master guide for **any AI coding engine** (Antigravity, Claude Code, Codex, etc.).
-> Detailed rules live in modular skills under `.agents/skills/` so each domain is easy to update without editing everything.
+> Detailed rules live in modular skills under `.agents/skills/`.
 
 ---
 
@@ -54,12 +54,12 @@ Each domain below has its own dedicated rule file under `.agents/skills/`:
   - Shorts: **NO 1-second intro splash screen** — hook starts at frame `0` with subtle corner watermark + soft `0.4–0.6s` cue underneath.
   - **CTA Logo Reveal:** Show `aatmbodh_logo.png` with **glowing golden magical effect** when asking to `लाइक / कमेंट / सब्सक्राइब / फ़ॉलो`.
   - Reuse `src/common/` & `src/templates/`; put story-specific art inside `episodes/<timestamp>_<storyname>/custom/`.
-  - Also load official **`remotion-dev/skills`** when installed under `.agents/skills/`.
+  - Also consult the installed `remotion-*` skills under `.agents/skills/`.
 - **Audio Generation & Mixing Rules:** `.agents/skills/aatmbodh-audio/SKILL.md`
-  - **ElevenLabs API** using **`eleven_v4_turbo`** (0.5 credits/char via API; Starter plan commercial license) configured in `studio/voices.json`.
+  - **ElevenLabs API** using **`eleven_v4_turbo`** configured in `studio/voices.json`.
   - **Contiguous-speaker block-wise TTS:** keep `script.json` line-based; `tts-blocks.ts` merges consecutive same-speaker lines (pure narrator short = 1 block; long-form capped ~800–1,200 chars at scene breaks) with strict hash caching.
   - **Over-duration rule:** if short-form audio + ending passes **`90s`**, **trim the script** (never distort speech speed) and regenerate only modified block(s).
-  - **Cross-platform audio only:** ElevenLabs-generated reusable `assets/music/` & `assets/sfx/` (or strictly CC0). **Do NOT use YouTube Audio Library** for videos posted to Instagram.
+  - **Cross-platform audio only:** Reuse `assets/music/` & `assets/sfx/` first. **When generating missing SFX/music inside Codex/GPT, use Codex/GPT's own built-in audio tool ONLY** (save into `assets/`; do not call `npm run assets:generate`). Other engines fall back to ElevenLabs Music/SFX API (`npm run assets:generate`) or strictly CC0. **Do NOT use YouTube Audio Library** for videos posted to Instagram.
   - Master final mix to **`-14 LUFS`** stereo `44.1 kHz`.
 - **Thumbnail Rules:** `.agents/skills/aatmbodh-thumbnail/SKILL.md`
   - Short-form (`1080×1920`): Instagram grid center-crops to **`3:4` (`1080×1440`)**, cutting **`~240 px` top & bottom**. Title must sit safely in the **upper-middle band (`~280–1100 px`)**, clear of bottom `~450 px` Reels UI too. Always generate `grid_preview_vN.png`.
