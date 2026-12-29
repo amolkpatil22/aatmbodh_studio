@@ -57,8 +57,17 @@ export function resolveEpisodeDir(episodeArg: string): string {
   throw new Error(`Episode folder not found: ${episodeArg}`);
 }
 
+/**
+ * Strips inline ElevenLabs v4 / v4 Turbo director audio tags like `[whispers]`, `[hushed tone]`.
+ * Spoken words must remain strictly Devanagari; tags are performed, never captioned.
+ */
+export function stripAudioTags(text: string): string {
+  return text.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 export function findLatinLetters(text: string): string[] {
-  const matches = text.match(/[A-Za-z]+/g);
+  const cleaned = stripAudioTags(text);
+  const matches = cleaned.match(/[A-Za-z]+/g);
   return matches ?? [];
 }
 
@@ -66,7 +75,7 @@ export function assertDevanagariOnly(text: string, label: string): void {
   const bad = findLatinLetters(text);
   if (bad.length > 0) {
     throw new Error(
-      `Latin characters found in ${label}: [${bad.join(', ')}]. All script & caption text must be strictly Devanagari.`,
+      `Latin characters found in ${label}: [${bad.join(', ')}]. All spoken script & caption text (outside [audio tags]) must be strictly Devanagari.`,
     );
   }
 }

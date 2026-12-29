@@ -124,6 +124,32 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
 
   const flip = facing === 'left' ? -1 : 1;
 
+  // Expressive elbow bend (forearm secondary rotation)
+  let leftElbowRot = -8;
+  let rightElbowRot = 8;
+  if (isWalking) {
+    leftElbowRot = -14;
+    rightElbowRot = 14;
+  } else if (pose === 'talk') {
+    leftElbowRot = -10;
+    rightElbowRot = -24 + Math.sin(t * 5.2) * 14;
+  } else if (pose === 'namaste') {
+    leftElbowRot = -86;
+    rightElbowRot = 86;
+  } else if (pose === 'pointRight') {
+    rightElbowRot = 10;
+  } else if (pose === 'pointLeft') {
+    leftElbowRot = -10;
+  } else if (pose === 'raiseHands') {
+    leftElbowRot = -24;
+    rightElbowRot = 24;
+  } else if (pose === 'holdBow') {
+    leftElbowRot = -16;
+    rightElbowRot = -36;
+  } else if (pose === 'holdGada') {
+    rightElbowRot = -22;
+  }
+
   return (
     <g
       transform={`translate(${x}, ${y}) scale(${flip * scale}, ${scale})`}
@@ -168,23 +194,40 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
 
       {/* Upper body / Torso */}
       <g transform={`translate(0, ${breathY})`}>
-        {/* Back arm (left) */}
+        {/* Back quiver with 3 red-fletched arrows for archer/warrior preset */}
+        {st.defaultProp === 'bow' && (
+          <g transform={`translate(${-26 * sh}, -286) rotate(-22)`}>
+            <rect x={-12} y={-22} width={22} height={92} rx={6} fill="#6E4020" />
+            <rect x={-13} y={-22} width={24} height={8} rx={3} fill="#DDA847" />
+            {[-6, 0, 6].map((ax, i) => (
+              <g key={i} transform={`translate(${ax}, -22)`}>
+                <line x1={0} y1={0} x2={0} y2={-34 - (i % 2) * 5} stroke="#D5A664" strokeWidth={2.6} />
+                <polygon points="0,-42 -5,-26 0,-30 5,-26" fill="#C93A35" />
+              </g>
+            ))}
+          </g>
+        )}
+
+        {/* Back arm (left) with elbow/forearm joint */}
         <g transform={`translate(${-36 * sh}, -282) rotate(${leftArmRot})`}>
-          <rect x={-11} y={0} width={22} height={92} rx={11} fill={st.skinShade} />
-          <circle cx={0} cy={95} r={11} fill={st.skinShade} />
-          <rect x={-11} y={32} width={22} height={7} rx={3} fill={st.tunicAccent} />
-          {pose === 'holdBow' && (
-            <g transform="translate(0, 88) rotate(-52)">
-              <path
-                d="M 8 -96 Q 62 0 8 96"
-                stroke="#7A4924"
-                strokeWidth={7}
-                fill="none"
-                strokeLinecap="round"
-              />
-              <line x1={8} y1={-92} x2={8} y2={92} stroke="#F5EBDC" strokeWidth={2.2} />
-            </g>
-          )}
+          <rect x={-11} y={0} width={22} height={52} rx={11} fill={st.skinShade} />
+          <rect x={-11} y={24} width={22} height={7} rx={3} fill={st.tunicAccent} />
+          <g transform={`translate(0, 44) rotate(${leftElbowRot})`}>
+            <rect x={-10} y={0} width={20} height={48} rx={10} fill={st.skinShade} />
+            <circle cx={0} cy={50} r={10.5} fill={st.skinShade} />
+            {pose === 'holdBow' && (
+              <g transform="translate(0, 46) rotate(-36)">
+                <path
+                  d="M 8 -96 Q 62 0 8 96"
+                  stroke="#7A4924"
+                  strokeWidth={7}
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <line x1={8} y1={-92} x2={8} y2={92} stroke="#F5EBDC" strokeWidth={2.2} />
+              </g>
+            )}
+          </g>
         </g>
 
         {/* Torso */}
@@ -235,18 +278,21 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           </g>
         )}
 
-        {/* Front arm (right) */}
+        {/* Front arm (right) with elbow/forearm joint */}
         <g transform={`translate(${36 * sh}, -282) rotate(${rightArmRot})`}>
-          <rect x={-11} y={0} width={22} height={92} rx={11} fill={st.skin} />
-          <circle cx={0} cy={95} r={11} fill={st.skin} />
-          <rect x={-11} y={32} width={22} height={7} rx={3} fill={st.tunicAccent} />
-          {pose === 'holdGada' && (
-            <g transform="translate(0, 90) rotate(-32)">
-              <rect x={-5} y={-110} width={10} height={116} rx={4} fill="#D59D36" />
-              <circle cx={0} cy={-124} r={26} fill="#E9BC56" />
-              <circle cx={0} cy={-152} r={8} fill="#F8DD8F" />
-            </g>
-          )}
+          <rect x={-11} y={0} width={22} height={52} rx={11} fill={st.skin} />
+          <rect x={-11} y={24} width={22} height={7} rx={3} fill={st.tunicAccent} />
+          <g transform={`translate(0, 44) rotate(${rightElbowRot})`}>
+            <rect x={-10} y={0} width={20} height={48} rx={10} fill={st.skin} />
+            <circle cx={0} cy={50} r={10.5} fill={st.skin} />
+            {pose === 'holdGada' && (
+              <g transform="translate(0, 46) rotate(-24)">
+                <rect x={-5} y={-110} width={10} height={116} rx={4} fill="#D59D36" />
+                <circle cx={0} cy={-124} r={26} fill="#E9BC56" />
+                <circle cx={0} cy={-152} r={8} fill="#F8DD8F" />
+              </g>
+            )}
+          </g>
         </g>
 
         {/* Neck */}

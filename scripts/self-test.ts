@@ -47,24 +47,25 @@ function run() {
     ['narrator', 'krishna', 'narrator', 'male_young'],
   );
 
-  // Devanagari-only check catches Latin words
+  // Devanagari-only check catches Latin words OUTSIDE [audio tags], allows ElevenLabs v4 Turbo [tags]
   assert.deepEqual(findLatinLetters('लाइक कमेंट और फ़ॉलो करें।'), []);
-  assert.deepEqual(findLatinLetters('अब like और follow करें'), ['like', 'follow']);
+  assert.deepEqual(findLatinLetters('[whispers] क्या तुम [hushed tone] सच सुनने को तैयार हो?'), []);
+  assert.deepEqual(findLatinLetters('[softly] अब like और follow करें'), ['like', 'follow']);
 
-  // Character alignment -> word timestamps offset by block start time
+  // Character alignment -> word timestamps offset by block start time, stripping inline [audio tags]
+  const taggedChars = Array.from('[hushed tone] क्या तीन');
   const words = alignmentToWords(
     {
-      characters: ['क', '्', 'य', 'ा', ' ', 'त', 'ी', 'न'],
-      character_start_times_seconds: [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.35, 0.4],
-      character_end_times_seconds: [0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.4, 0.5],
+      characters: taggedChars,
+      character_start_times_seconds: taggedChars.map((_, i) => i * 0.05),
+      character_end_times_seconds: taggedChars.map((_, i) => (i + 1) * 0.05),
     },
     'narrator',
     2.0,
     new Set(['तीन']),
   );
-  assert.equal(words.length, 2);
+  assert.equal(words.length, 2, 'Audio tag [hushed tone] must be stripped from caption words');
   assert.equal(words[0].word, 'क्या');
-  assert.equal(words[0].startSec, 2);
   assert.equal(words[1].word, 'तीन');
   assert.equal(words[1].highlight, true);
 

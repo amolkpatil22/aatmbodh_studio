@@ -131,7 +131,15 @@ const SceneView: React.FC<{
               !ch.ghost && Boolean(ch.speaker) && ch.speaker === activeSpeaker;
             return (
               <React.Fragment key={ch.id}>
-                {!ch.ghost && <CastShadow x={cx} y={groundY} width={150 * charScale} />}
+                {!ch.ghost && (
+                  <CastShadow
+                    x={cx}
+                    y={groundY}
+                    width={150 * charScale}
+                    longShadow={ch.longShadow}
+                    facing={ch.facing}
+                  />
+                )}
                 <CharacterRig
                   preset={ch.preset}
                   x={cx}
@@ -169,9 +177,16 @@ export const EpisodeRenderer: React.FC<EpisodeRenderProps> = ({
   );
   const activeSpeaker = activeWord?.speaker ?? null;
 
-  const scene =
-    storyboard.scenes.find((s) => t >= s.startSec && t < s.endSec) ??
-    storyboard.scenes[storyboard.scenes.length - 1];
+  const sceneIdx = (() => {
+    const idx = storyboard.scenes.findIndex((s) => t >= s.startSec && t < s.endSec);
+    return idx >= 0 ? idx : storyboard.scenes.length - 1;
+  })();
+  const scene = storyboard.scenes[sceneIdx];
+  const prevScene = sceneIdx > 0 ? storyboard.scenes[sceneIdx - 1] : null;
+  const crossfadeDur = scene.transition === 'crossfade' ? (scene.transitionDurSec ?? 0.45) : 0;
+  const elapsedInScene = t - scene.startSec;
+  const showCrossfade = Boolean(prevScene) && crossfadeDur > 0 && elapsedInScene >= 0 && elapsedInScene < crossfadeDur;
+  const blendAlpha = showCrossfade ? Math.min(1, Math.max(0, elapsedInScene / crossfadeDur)) : 1;
 
   // Long-form (16:9) optional 2.2s brand sting right after a 6s cold-open hook
   const showLongSting = !isShort && t >= 6.0 && t < 8.2;
@@ -180,7 +195,14 @@ export const EpisodeRenderer: React.FC<EpisodeRenderProps> = ({
     <AbsoluteFill style={{ backgroundColor: MOOD_PALETTES[scene.mood].skyTop }}>
       {audioSrc && <Audio src={audioSrc.startsWith('http') ? audioSrc : staticFile(audioSrc)} />}
 
-      <SceneView scene={scene} isShort={isShort} activeSpeaker={activeSpeaker} />
+      {showCrossfade && prevScene && (
+        <AbsoluteFill style={{ opacity: 1 }}>
+          <SceneView scene={prevScene} isShort={isShort} activeSpeaker={activeSpeaker} />
+        </AbsoluteFill>
+      )}
+      <AbsoluteFill style={{ opacity: blendAlpha }}>
+        <SceneView scene={scene} isShort={isShort} activeSpeaker={activeSpeaker} />
+      </AbsoluteFill>
 
       {scene.ctaLogoReveal && (
         <LogoRevealCTA

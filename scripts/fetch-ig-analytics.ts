@@ -27,6 +27,9 @@ async function main() {
   const userId = process.env.IG_USER_ID?.trim();
   const token = process.env.IG_ACCESS_TOKEN?.trim();
   const version = process.env.IG_GRAPH_API_VERSION?.trim() || 'v22.0';
+  // Use `graph.instagram.com` for Instagram Login tokens (no FB Page needed),
+  // or `graph.facebook.com` (default) for Facebook Login / System User tokens.
+  const apiHost = process.env.IG_API_HOST?.trim() || 'graph.facebook.com';
 
   if (!userId || !token) {
     console.log(
@@ -35,7 +38,7 @@ async function main() {
     return;
   }
 
-  const mediaUrl = `https://graph.facebook.com/${version}/${encodeURIComponent(userId)}/media?fields=id,caption,timestamp,permalink,media_type,media_product_type,like_count,comments_count&limit=25&access_token=${encodeURIComponent(token)}`;
+  const mediaUrl = `https://${apiHost}/${version}/${encodeURIComponent(userId)}/media?fields=id,caption,timestamp,permalink,media_type,media_product_type,like_count,comments_count&limit=25&access_token=${encodeURIComponent(token)}`;
   const mediaRes = await fetch(mediaUrl);
   if (!mediaRes.ok) {
     throw new Error(`Instagram media fetch failed (${mediaRes.status}): ${await mediaRes.text()}`);
@@ -47,7 +50,7 @@ async function main() {
 
   const enriched = [];
   for (const reel of reels) {
-    const insightUrl = `https://graph.facebook.com/${version}/${encodeURIComponent(reel.id)}/insights?metric=views,reach,shares,saved,total_interactions,ig_reels_avg_watch_time&access_token=${encodeURIComponent(token)}`;
+    const insightUrl = `https://${apiHost}/${version}/${encodeURIComponent(reel.id)}/insights?metric=views,reach,shares,saved,total_interactions,ig_reels_avg_watch_time&access_token=${encodeURIComponent(token)}`;
     const insRes = await fetch(insightUrl);
     const metrics: Record<string, number> = {};
     if (insRes.ok) {

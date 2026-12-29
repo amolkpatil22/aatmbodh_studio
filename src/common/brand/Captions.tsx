@@ -25,9 +25,11 @@ export const Captions: React.FC<CaptionsProps> = ({
   const t = frame / fps;
 
   const chunks = useMemo<CaptionChunk[]>(() => {
+    // Belt-and-suspenders filter so bracketed ElevenLabs audio tags never render as captions
+    const visibleWords = words.filter((w) => !/^\[.*\]$/.test(w.word.trim()));
     const out: CaptionChunk[] = [];
-    for (let i = 0; i < words.length; i += chunkSize) {
-      const slice = words.slice(i, i + chunkSize);
+    for (let i = 0; i < visibleWords.length; i += chunkSize) {
+      const slice = visibleWords.slice(i, i + chunkSize);
       if (slice.length === 0) continue;
       out.push({
         words: slice,

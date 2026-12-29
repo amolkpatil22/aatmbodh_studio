@@ -43,8 +43,8 @@ Each domain below has its own dedicated rule file under `.agents/skills/`:
   - Fixed rolling caps only (~30–50 lines `next_clues.json`, last 10–15 Reels in `prev_reels_analysis.md`).
   - Graceful fallback if `IG_ACCESS_TOKEN` is missing/expired.
 - **Script Writing Rules:** `.agents/skills/aatmbodh-script/SKILL.md`
-  - Narration: modern, fast, engaging **Hindi** (no unnecessary pauses).
-  - **Devanagari ONLY** — even English words (`लाइक`, `कमेंट`, `सब्सक्राइब`, `फ़ॉलो`, `शेयर`, `स्टोरी`) must be written in Devanagari.
+  - Narration: modern, fast, engaging **Hindi** (Riddle Ladder structure; brisk `120–180 ms` pauses + optional single `450–650 ms` pre-twist beat).
+  - **Devanagari ONLY** for spoken words — even English words (`लाइक`, `कमेंट`, `सब्सक्राइब`, `फ़ॉलो`, `शेयर`, `स्टोरी`) must be written in Devanagari. Inline ElevenLabs v4 Turbo `[audio tags]` (e.g. `[softly]`, `[whispers]`, `[building]`) are allowed sparingly and auto-stripped from captions/QA.
   - Default **Short-form (`9:16`)**: estimated script duration **max `1:15` (`75s`)** so real audio never crosses **`1:30` (`90s`)**.
   - **Long-form (`16:9`)** only when explicitly asked: **`3–4 min`** (`180–240s`; script estimate `2:45–3:30`).
 - **Animation & Camera Rules:** `.agents/skills/aatmbodh-animation/SKILL.md`

@@ -105,6 +105,8 @@ export interface ElevenLabsAlignment {
 
 /**
  * Converts ElevenLabs character-level alignment into word-level timestamps offset by block start time.
+ * Automatically strips inline `[audio tags]` (including multi-word tags like `[hushed tone]`)
+ * so director cues never appear in on-screen Devanagari captions.
  */
 export function alignmentToWords(
   alignment: ElevenLabsAlignment,
@@ -116,6 +118,7 @@ export function alignmentToWords(
   let buf = '';
   let start = 0;
   let end = 0;
+  let bracketDepth = 0;
 
   const flush = () => {
     const clean = buf.trim();
@@ -135,6 +138,20 @@ export function alignmentToWords(
     const ch = alignment.characters[i];
     const cs = alignment.character_start_times_seconds[i] ?? end;
     const ce = alignment.character_end_times_seconds[i] ?? cs;
+
+    if (ch === '[') {
+      flush();
+      bracketDepth++;
+      continue;
+    }
+    if (ch === ']') {
+      bracketDepth = Math.max(0, bracketDepth - 1);
+      continue;
+    }
+    if (bracketDepth > 0) {
+      continue;
+    }
+
     if (/\s/.test(ch)) {
       flush();
     } else {

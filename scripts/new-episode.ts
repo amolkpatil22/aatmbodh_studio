@@ -97,6 +97,8 @@ function main() {
         camera: 'pushIn',
         cameraTargetX: 0.5,
         cameraTargetY: 0.52,
+        transition: 'crossfade',
+        transitionDurSec: 0.45,
         particles: 'golden_sparks',
         sunbeams: true,
         characters: [

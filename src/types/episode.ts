@@ -165,6 +165,7 @@ export const StoryboardCharacterSchema = z.object({
   pose: CharacterPoseSchema.default('idle'),
   showHalo: z.boolean().optional(),
   ghost: z.boolean().optional(),
+  longShadow: z.boolean().optional(),
 });
 export type StoryboardCharacter = z.infer<typeof StoryboardCharacterSchema>;
 
@@ -179,6 +180,8 @@ export const StoryboardSceneSchema = z.object({
   camera: CameraPresetSchema.default('wide'),
   cameraTargetX: z.number().default(0.5),
   cameraTargetY: z.number().default(0.52),
+  transition: z.enum(['cut', 'crossfade']).default('crossfade'),
+  transitionDurSec: z.number().min(0.1).max(1.5).default(0.45),
   particles: z
     .enum(['none', 'fireflies', 'dust', 'leaves', 'stars', 'golden_sparks'])
     .default('golden_sparks'),
