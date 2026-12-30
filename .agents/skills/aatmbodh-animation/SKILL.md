@@ -50,6 +50,7 @@ Never park two characters idle for 60 seconds. Translate story beats into visual
 - **Mood arc:** Shift `mood` along the story curve (`saffron_desert` → `emerald_forest` → `indigo_night` → `dawn_peach` → `aatmbodh_teal_gold`) so emotion is felt visually.
 - **Respectful non-gore visuals:** Represent battle or sacrifice symbolically (golden glowing halo, marigold garlands, soft light bursts, long stretched ground shadows `longShadow: true`).
 - **Common Core vs Custom:** Reuse `src/common/` & `src/templates/` first; put story-specific one-off SVGs (special chariots, weapons, state borders, yajna kund) inside `episodes/<timestamp>_<storyname>/custom/`.
+- **SFX & Music lookup:** Check `assets/audio_catalog.json` first when choosing `musicTrack` and `sfxCues` in `storyboard.json`; if a needed sound isn't listed, follow `aatmbodh-audio` to download/generate it, store it in `assets/sfx/` or `assets/music/`, and update `assets/audio_catalog.json`.
 
 ## 5. Character Acting & Devanagari Captions
 - **Character acting:** Drive `speaking` mouth oscillation from `audio/timestamps.json`; pair expressions (`calm`, `smile`, `serious`, `shock`, `sorrow`, `question`) and poses (`idle`, `walk`, `talk`, `namaste`, `pointLeft`, `pointRight`, `raiseHands`, `holdBow`, `holdGada`) to every emotional beat.

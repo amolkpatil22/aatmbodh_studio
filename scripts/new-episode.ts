@@ -42,7 +42,7 @@ function main() {
   const folderName = `${formatTimestampFolder()}_${slug}`;
   const episodeDir = path.join(ROOT_DIR, 'episodes', folderName);
 
-  for (const sub of ['custom', 'audio/cache', 'renders', 'thumbnails', 'metadata', 'qa']) {
+  for (const sub of ['custom', 'audio', 'renders', 'thumbnails', 'metadata', 'qa']) {
     fs.mkdirSync(path.join(episodeDir, sub), { recursive: true });
   }
 

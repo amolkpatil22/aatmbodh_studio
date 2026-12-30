@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { EpisodeScriptSchema } from '../src/types/episode';
-import { alignmentToWords, buildSpeakerBlocks } from './lib/blocks';
-import { findLatinLetters, formatTimestampFolder, slugify } from './lib/utils';
+import {
+  alignmentToWords,
+  buildSpeakerBlocks,
+  getTtsCacheAudioRelativePath,
+  resolveAndVerifyTtsBlockAudio,
+  validateEpisodeTtsAudio,
+} from './lib/blocks';
+import { findLatinLetters, formatTimestampFolder, sha256, slugify } from './lib/utils';
 import { loadVoicesConfig, resolveSpeakerVoice } from './lib/voices';
 
 function run() {
@@ -106,6 +115,128 @@ function run() {
       ],
     }),
   );
+
+  // Full canonical SHA-256 caching: key order & whitespace changes keep the exact same SHA;
+  // changing ElevenLabs `speed` or spoken text produces a new SHA.
+  assert.match(pureNarrator[0].cacheKey, /^[a-f0-9]{64}$/, 'cacheKey must be full 64-char SHA-256');
+  const reorderedVoices = {
+    ...voices,
+    narrator: {
+      ...voices.narrator,
+      settings: {
+        speed: voices.narrator.settings!.speed,
+        use_speaker_boost: voices.narrator.settings!.use_speaker_boost,
+        style: voices.narrator.settings!.style,
+        similarity_boost: voices.narrator.settings!.similarity_boost,
+        stability: voices.narrator.settings!.stability,
+      },
+    },
+  };
+  const sameBlockReordered = buildSpeakerBlocks(
+    [
+      { id: '1', speaker: 'narrator', text: '  पहली   पंक्ति। ', pauseAfterMs: 120 },
+      { id: '2', speaker: 'narrator', text: 'दूसरी पंक्ति।', pauseAfterMs: 120 },
+      { id: '3', speaker: 'narrator', text: 'तीसरी पंक्ति।', pauseAfterMs: 0 },
+    ],
+    reorderedVoices,
+    'eleven_v4_turbo',
+    'short',
+  );
+  assert.equal(
+    sameBlockReordered[0].cacheKey,
+    pureNarrator[0].cacheKey,
+    'Identical audio request must produce the exact same SHA-256 regardless of key order or extra whitespace',
+  );
+  const fasterSpeedVoices = {
+    ...voices,
+    narrator: {
+      ...voices.narrator,
+      settings: {
+        ...voices.narrator.settings!,
+        speed: 1.15,
+      },
+    },
+  };
+  const fasterBlock = buildSpeakerBlocks(
+    [
+      { id: '1', speaker: 'narrator', text: 'पहली पंक्ति।', pauseAfterMs: 120 },
+      { id: '2', speaker: 'narrator', text: 'दूसरी पंक्ति।', pauseAfterMs: 120 },
+      { id: '3', speaker: 'narrator', text: 'तीसरी पंक्ति।', pauseAfterMs: 0 },
+    ],
+    fasterSpeedVoices,
+    'eleven_v4_turbo',
+    'short',
+  );
+  assert.notEqual(
+    fasterBlock[0].cacheKey,
+    pureNarrator[0].cacheKey,
+    'Changing ElevenLabs speed setting must produce a new SHA-256',
+  );
+
+  // Guard: anti-manual-speedup & SHA cache verification
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aatmbodh-audio-test-'));
+  try {
+    const tmpEp = path.join(tmpRoot, 'ep');
+    const tmpCache = path.join(tmpRoot, 'cache');
+    fs.mkdirSync(path.join(tmpEp, 'audio'), { recursive: true });
+    fs.mkdirSync(tmpCache, { recursive: true });
+
+    const testKey = pureNarrator[0].cacheKey;
+    const testBytes = Buffer.from('fake-mp3-bytes');
+    const testAudioSha = sha256(testBytes);
+    const cachedFile = path.join(tmpCache, `${testKey}.mp3`);
+    fs.writeFileSync(cachedFile, testBytes);
+
+    const validBlk = {
+      blockIndex: 0,
+      speaker: 'narrator',
+      voiceId: pureNarrator[0].voiceId,
+      text: pureNarrator[0].text,
+      lineIds: pureNarrator[0].lineIds,
+      cacheKey: testKey,
+      audioSha256: testAudioSha,
+      audioFile: getTtsCacheAudioRelativePath(testKey),
+      startSec: 0,
+      durationSec: 1.0,
+      pauseAfterMs: 0,
+    };
+
+    assert.equal(
+      resolveAndVerifyTtsBlockAudio(tmpEp, validBlk, { checkDuration: false, cacheDir: tmpCache }),
+      cachedFile,
+    );
+    assert.throws(
+      () =>
+        resolveAndVerifyTtsBlockAudio(
+          tmpEp,
+          { ...validBlk, audioFile: 'audio/fast/block_0_fast.wav' },
+          { checkDuration: false, cacheDir: tmpCache },
+        ),
+      /shared SHA cache/i,
+    );
+    assert.throws(
+      () =>
+        resolveAndVerifyTtsBlockAudio(
+          tmpEp,
+          { ...validBlk, audioSha256: '0'.repeat(64) },
+          { checkDuration: false, cacheDir: tmpCache },
+        ),
+      /Audio SHA mismatch/i,
+    );
+
+    fs.mkdirSync(path.join(tmpEp, 'audio', 'fast'), { recursive: true });
+    assert.throws(
+      () =>
+        validateEpisodeTtsAudio(
+          tmpEp,
+          { totalDurationSec: 1.0, blocks: [validBlk], words: [] },
+          { checkDuration: false, cacheDir: tmpCache },
+        ),
+      /audio\/fast/i,
+    );
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
 
   console.log('ALL STUDIO SELF-TESTS PASSED.');
 }

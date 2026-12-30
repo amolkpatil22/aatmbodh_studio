@@ -5,6 +5,7 @@ import {
   EpisodeStoryboardSchema,
   EpisodeTimestampsSchema,
 } from '../src/types/episode';
+import { validateEpisodeTtsAudio } from './lib/blocks';
 import {
   ROOT_DIR,
   getNextVersion,
@@ -46,10 +47,14 @@ function main() {
   const filterParts: string[] = [];
   let inputIdx = 0;
 
-  // Dialogue blocks delayed to exact startSec
+  // Enforce ElevenLabs-only speed & SHA-cached TTS source (never allow manual speedup folders/files)
+  const blockAudioPaths = validateEpisodeTtsAudio(episodeDir, timestamps);
+
+  // Dialogue blocks delayed to exact startSec (no atempo/asetrate/rubberband speed manipulation)
   const voiceLabels: string[] = [];
-  for (const blk of timestamps.blocks) {
-    const absPath = path.join(episodeDir, blk.audioFile);
+  for (let i = 0; i < timestamps.blocks.length; i++) {
+    const blk = timestamps.blocks[i];
+    const absPath = blockAudioPaths[i];
     inputs.push('-i', absPath);
     const delayMs = Math.max(0, Math.round(blk.startSec * 1000));
     const label = `v${inputIdx}`;

@@ -49,10 +49,10 @@ Every high-performing Reel optimizes for **emotional resonance + interaction rat
    - *Rule:* Never put `"सब्सक्राइब"` in Instagram-only lines/captions!
 
 ## 5. Supported Script Formats
-- **`single_short`:** Complete Human Mirror + Riddle Ladder → full payoff → single CTA. *(Default workhorse.)*
+- **`single_short`:** Complete single-thread story arc with real consequence + earned payoff + single CTA. *(Default workhorse.)*
 - **`loop_script`:** Last spoken line flows grammatically and conceptually **right back into Line 1** for seamless re-watch looping!
 - **`dialogue_drama`:** Multi-character exchange using `studio/voices.json` roles (`narrator`, `krishna`, `male_young`, `male_adult`, `male_older`, `female_young`, `female_adult`). Never cast `female_older` while its `voiceId` is blank.
-- **`shloka_explainer`:** Hook → human mirror → verified Sanskrit shloka → crisp Hindi decoding → single CTA.
+- **`shloka_explainer`:** Hook → relatable human conflict → verified Sanskrit shloka → crisp Hindi decoding → single CTA.
 - **`mini_series`:** Use **sparingly** — only when an epic truly cannot fit under `90s` OR real viewer comments clearly ask for Part 2. Never as an artificial cliffhanger!
 
 ## 6. ElevenLabs `eleven_v4_turbo` Audio Tags & Pause Choreography
@@ -62,7 +62,7 @@ Use inline English `[director tags]` sparingly — **performed, never spoken alo
 - **Subtle human reactions:** `[sighs]`, `[deep breath]`, `[chuckles]`, `[breath catches]`
 - **Restraint rules:**
   - Max **1 tag per 1–2 sentences** (over-tagging sounds theatrical).
-  - Do **NOT** use SFX foley tags (`[gong]`, `[applause]`) — use real cached `assets/sfx/` cues in `storyboard.json` instead.
+  - Do **NOT** use SFX foley tags (`[gong]`, `[applause]`) — check `assets/audio_catalog.json` first and use real cached `assets/sfx/` cues in `storyboard.json` instead (add missing cues and update the catalog if needed).
   - **Pause choreography:** Brisk `pauseAfterMs: 120–180` between normal lines; reserve **one intentional `450–650 ms` beat** (plus inline `...`) strictly right before the twist/reveal.
 
 ## 7. Gold-Standard Example Pattern (Reference Cadence Only — Never Copy Topic)
@@ -88,10 +88,10 @@ Whenever a script mentions **history, mythology, deities, lineages, dates, templ
 3. **Written proof on disk:** Save `episodes/<folder>/sources_vN.md` with claims, citations, excerpts, and verified `proofUrl` (keeps strict `youtube_vN.txt` / `instagram_vN.txt` clean).
 4. **If unverifiable, remove or soften** — never present an unchecked claim as absolute fact.
 
-## 9. `script.json` Pre-TTS Checklist
-- **Cold Read-Through Gate (MANDATORY):** Read *only* the spoken Hindi lines top-to-bottom as a first-time viewer (ignoring `sources[]` and checklists). Does every line follow logically from the previous line? Do `title`, `hook`, `climax`, `payoff`, and `CTA` all serve **one single question**? Does the ending follow directly from what the character **actually did and paid**? If ANY transition feels forced, disconnected, or contradictory, **rewrite before saving**.
+## 9. `script.json` Pre-TTS Checklist & Mandatory Critic Subagent
 - Line-based entries (`tts-blocks.ts` auto-merges contiguous same-speaker lines into blocks).
 - `highlightWords`: 1–2 punchy nouns/twist verbs per chunk (never filler words like `का`, `है`, `के`).
 - Zero Latin letters outside `[audio tags]`.
 - Estimated duration `<= 75s` (Shorts, ignoring `[tags]`) / `165–210s` (Long-form).
 - `sources[]` verified with zero `TODO` placeholders + `sources_vN.md` written (including consequence claims, not just the middle verse).
+- **MANDATORY — Spawn Independent Script Critic (`aatmbodh-qa` Mode A):** Never trust your own self-review! Launch a fresh isolated subagent (`aatmbodh-qa` Mode A) giving it **ONLY** `title`, `thumbnailTitle`, and the plain numbered Hindi lines `l1..lN` (omit `sources[]`, research notes, and writer rationale). **Do NOT run `npm run tts:blocks` until it returns `PASS` with exact quoted `ANSWER_LINE` and `CTA_CHECK`.** If it returns `FAIL`, rewrite the flagged lines and re-run the critic subagent.

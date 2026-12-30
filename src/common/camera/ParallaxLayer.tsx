@@ -3,14 +3,14 @@ import { useCameraState } from './Camera25D';
 
 interface ParallaxLayerProps {
   /**
-   * 0.15 - 0.3 = sky, sun, distant mountains
-   * 0.5 - 0.7  = midground hills, temple silhouettes
-   * 0.78       = atmospheric particles (behind text cards)
-   * 1.0        = characters, primary props
-   * 1.25       = foreground grass/foliage tufts (3D depth during pans)
+   * 0.12 - 0.28 = sky, moon/sun, distant mountains
+   * 0.50 - 0.65 = midground hills, camp tents, trees, banners
+   * 0.76        = atmospheric particles (behind text cards)
+   * 1.0         = ground, characters, primary props
+   * 1.34        = foreground silhouettes, branches, grass (strong 2.5D parallax)
    */
   depth?: number;
-  /** Extra base overscan scale (e.g. 1.18 for backgrounds) so pans never expose blank edges */
+  /** Extra base overscan scale so pans & 2.5D perspective tilts never expose blank edges */
   bleed?: number;
   children: React.ReactNode;
   style?: React.CSSProperties;
@@ -25,22 +25,27 @@ export const ParallaxLayer: React.FC<ParallaxLayerProps> = ({
   style,
 }) => {
   const cam = useCameraState();
-  const zoomScale = 1 + (cam.zoom - 1) * Math.max(0.2, depth);
+  const effectiveDepth = Math.max(0.12, depth);
+  const zoomScale = 1 + (cam.zoom - 1) * effectiveDepth;
   const finalScale = zoomScale * bleed;
 
-  // Compute safe max translation so the scaled layer always covers 100% of the viewport (no edge gaps!)
+  // Stronger multiplane horizontal/vertical travel while keeping edges safely covered
   const maxShiftPct = Math.max(0, ((finalScale - 1) / 2) * 100);
-  const txPct = clamp(cam.offsetX * 100 * depth, -maxShiftPct, maxShiftPct);
-  const tyPct = clamp(cam.offsetY * 100 * depth, -maxShiftPct, maxShiftPct);
-  const sx = cam.shakeX * Math.min(1.15, depth);
-  const sy = cam.shakeY * Math.min(1.15, depth);
+  const txPct = clamp(cam.offsetX * 108 * effectiveDepth, -maxShiftPct, maxShiftPct);
+  const tyPct = clamp(cam.offsetY * 96 * effectiveDepth, -maxShiftPct, maxShiftPct);
+  const sx = cam.shakeX * Math.min(1.25, effectiveDepth);
+  const sy = cam.shakeY * Math.min(1.25, effectiveDepth);
+
+  // Subtle Z-depth perspective tilt (stronger on background/foreground separation)
+  const rotY = cam.tiltYDeg * clamp(effectiveDepth * 0.45, 0.1, 0.85);
+  const rotX = cam.tiltXDeg * clamp(effectiveDepth * 0.35, 0.08, 0.65);
 
   return (
     <div
       style={{
         position: 'absolute',
         inset: 0,
-        transform: `translate3d(calc(${txPct}% + ${sx.toFixed(2)}px), calc(${tyPct}% + ${sy.toFixed(2)}px), 0) scale(${finalScale})`,
+        transform: `translate3d(calc(${txPct}% + ${sx.toFixed(2)}px), calc(${tyPct}% + ${sy.toFixed(2)}px), 0) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${finalScale.toFixed(4)})`,
         transformOrigin: '50% 50%',
         willChange: 'transform',
         ...style,

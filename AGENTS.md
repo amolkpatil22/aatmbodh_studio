@@ -31,8 +31,8 @@ Whenever a fresh chat starts (and the user has **not** already given an explicit
 ## 2. Studio Architecture & Agent Roles
 - **Main Orchestrator Agent (this chat):** Handles planning, script, storyboard, ElevenLabs block TTS, audio mix, Remotion SVG render, thumbnail, web trend research, metadata, Drive upload, and updating `studio/state.json` + `studio/episode_log.json`.
 - **Subagent #1 — `aatmbodh-analytics`** (`.agents/skills/aatmbodh-analytics/SKILL.md`): Analyzes raw IG Reels metrics + past scripts in an isolated context → writes compact `analytics/prev_reels_analysis.md` + `analytics/next_clues.json` (archives older logs to `analytics/archive/YYYY-MM.md`).
-- **Subagent #2 — `aatmbodh-qa`** (`.agents/skills/aatmbodh-qa/SKILL.md`): Fresh-eyes tester before ANY upload → runs `npm run qa:episode`, inspects extracted frames + IG `3:4` grid crop preview, verifies metadata & duration, returns `PASS` or `FAIL` with exact fixes.
-- **Engine fallback:** If an AI engine does not support native subagents, the Main Agent executes those two `SKILL.md` procedures inline in the exact same order.
+- **Subagent #2 — `aatmbodh-qa`** (`.agents/skills/aatmbodh-qa/SKILL.md`): Fresh-eyes independent critic run **TWICE** — **(1) Pre-TTS Script Critic** right after `script.json` (isolated view of only `title`, `thumbnailTitle`, and spoken lines; proves the exact line answering the hook before any audio is generated) and **(2) Pre-Upload Final QA** before ANY Drive upload (`npm run qa:episode`, frames + IG `3:4` grid crop preview, metadata & duration).
+- **Engine fallback:** If an AI engine does not support native subagents, the Main Agent executes those two `SKILL.md` procedures as separate explicit passes in the exact same order.
 
 ---
 
@@ -57,9 +57,10 @@ Each domain below has its own dedicated rule file under `.agents/skills/`:
   - Also consult the installed `remotion-*` skills under `.agents/skills/`.
 - **Audio Generation & Mixing Rules:** `.agents/skills/aatmbodh-audio/SKILL.md`
   - **ElevenLabs API** using **`eleven_v4_turbo`** configured in `studio/voices.json`.
-  - **Contiguous-speaker block-wise TTS:** keep `script.json` line-based; `tts-blocks.ts` merges consecutive same-speaker lines (pure narrator short = 1 block; long-form capped ~800–1,200 chars at scene breaks) with strict hash caching.
-  - **Over-duration rule:** if short-form audio + ending passes **`90s`**, **trim the script** (never distort speech speed) and regenerate only modified block(s).
-  - **Cross-platform audio only:** Reuse `assets/music/` & `assets/sfx/` first. **When generating missing SFX/music inside Codex/GPT, use Codex/GPT's own built-in audio tool ONLY** (save into `assets/`; do not call `npm run assets:generate`). Other engines fall back to ElevenLabs Music/SFX API (`npm run assets:generate`) or strictly CC0. **Do NOT use YouTube Audio Library** for videos posted to Instagram.
+  - **Contiguous-speaker block-wise TTS + shared SHA-256 cache:** keep `script.json` line-based; `tts-blocks.ts` merges consecutive same-speaker lines (pure narrator short = 1 block; long-form capped ~800–1,200 chars at scene breaks), computes a full canonical SHA-256 per block in `.cache/tts/`, and reuses the exact same audio file whenever the same SHA comes up again (no per-episode cache duplicates).
+  - **Speed control (ElevenLabs ONLY):** control speech speed strictly via `settings.speed` (`0.7–1.2`) in `studio/voices.json`. **NEVER** create `audio/fast/` or speed up audio with FFmpeg/code (`mix-audio.ts` and `qa-tester.ts` block it).
+  - **Over-duration rule:** if short-form audio + ending passes **`90s`**, **trim the script** (never distort speech speed in code/FFmpeg) and regenerate only modified block(s).
+  - **Cross-platform audio only (`assets/audio_catalog.json`):** **Check `assets/audio_catalog.json` FIRST** before picking or generating any SFX/music. If the needed sound is missing, download/generate it (inside Codex/GPT use Codex/GPT's built-in audio tool ONLY; other engines use `npm run assets:generate` or strictly CC0), save into `assets/sfx/` or `assets/music/`, and **update `assets/audio_catalog.json`** (file, actual `durationSec`, `description`, `source`, `requestSha256`, `audioSha256`). **Do NOT use YouTube Audio Library** for videos posted to Instagram.
   - Master final mix to **`-14 LUFS`** stereo `44.1 kHz`.
 - **Thumbnail Rules:** `.agents/skills/aatmbodh-thumbnail/SKILL.md`
   - Short-form (`1080×1920`): Instagram grid center-crops to **`3:4` (`1080×1440`)**, cutting **`~240 px` top & bottom**. Title must sit safely in the **upper-middle band (`~280–1100 px`)**, clear of bottom `~450 px` Reels UI too. Always generate `grid_preview_vN.png`.
@@ -69,7 +70,8 @@ Each domain below has its own dedicated rule file under `.agents/skills/`:
   - **YouTube file (`youtube_vN.txt`) — STRICTLY:** `title` (with hashtags), `description` (with hashtags), `tags`. **Nothing else.**
   - **Instagram file (`instagram_vN.txt`) — STRICTLY:** `description` / caption (with hashtags). **Nothing else.**
 - **QA / Testing Rules:** `.agents/skills/aatmbodh-qa/SKILL.md`
-  - Mandatory tester pass **before** Google Drive upload. Fix any failure and re-test until `PASS`.
+  - **Pre-TTS Script Critic gate:** After writing `script.json`, run **`aatmbodh-qa` (Mode A)** as a fresh isolated subagent **before** `npm run tts:blocks`. Fix any `FAIL` and re-critic until `PASS`.
+  - Mandatory final tester pass (**`aatmbodh-qa` Mode B**) **before** Google Drive upload. Fix any failure and re-test until `PASS`.
 - **Versioning & Release Rules:** `.agents/skills/aatmbodh-release/SKILL.md`
   - **Upload to Google Drive ONLY** — NEVER upload to YouTube or Instagram.
   - Folder name (local & Drive 1:1): **`<timestamp>_<storyname>`** (e.g. `20261228-2215_<storyname>`).
@@ -96,7 +98,7 @@ npm run test:unit                                # Run studio self-tests (block 
 ## 5. Folder Quick Map
 - `studio/` — persistent config & memory (`voices.json`, `strategy.json`, `state.json`, `episode_log.json`)
 - `analytics/` — `prev_reels_analysis.md`, `next_clues.json`, `archive/`, `ig_reels_raw.json`
-- `assets/` — shared reusable `music/`, `sfx/`, `fonts/`
+- `assets/` — shared reusable `music/`, `sfx/`, `fonts/`, and single catalog `audio_catalog.json`
 - `src/common/` & `src/templates/` — shared Remotion + SVG engine
 - `episodes/<timestamp>_<storyname>/` — per-episode workspace mirroring Google Drive 1:1
 - `scripts/` — deterministic TypeScript CLI scripts

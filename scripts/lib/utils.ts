@@ -4,6 +4,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 export const ROOT_DIR = path.resolve(process.cwd());
+export const TTS_CACHE_DIR = path.join(ROOT_DIR, '.cache', 'tts');
 
 export function parseArgs(argv: string[] = process.argv.slice(2)): Record<string, string | boolean> {
   const out: Record<string, string | boolean> = {};
@@ -36,8 +37,26 @@ export function slugify(input: string): string {
     .replace(/^-|-$/g, '') || 'episode';
 }
 
-export function sha256(input: string): string {
-  return crypto.createHash('sha256').update(input).digest('hex').slice(0, 16);
+export function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item)).join(',')}]`;
+  }
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record)
+    .filter((key) => record[key] !== undefined)
+    .sort();
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(',')}}`;
+}
+
+export function sha256(input: string | Buffer): string {
+  return crypto.createHash('sha256').update(input).digest('hex');
+}
+
+export function sha256File(filePath: string): string {
+  return sha256(fs.readFileSync(filePath));
 }
 
 export function readJson<T>(filePath: string): T {

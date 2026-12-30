@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { EpisodeScriptSchema, EpisodeStoryboardSchema } from '../src/types/episode';
+import {
+  EpisodeScriptSchema,
+  EpisodeStoryboardSchema,
+  EpisodeTimestampsSchema,
+} from '../src/types/episode';
+import { validateEpisodeTtsAudio } from './lib/blocks';
 import {
   ROOT_DIR,
   detectSilences,
@@ -91,6 +96,27 @@ function main() {
           ? 'Episode includes a Sanskrit shloka but has no verified "scripture" source entry.'
           : 'Missing verified sources[] entries (or unfinished TODO placeholders).',
   });
+
+  // 1c. Enforce ElevenLabs-only speed & shared SHA-256 TTS cache (no audio/fast/ or tampered blocks)
+  const timestampsPath = path.join(episodeDir, 'audio', 'timestamps.json');
+  try {
+    if (!fs.existsSync(timestampsPath)) {
+      throw new Error('Missing audio/timestamps.json. Run `npm run tts:blocks` first.');
+    }
+    const timestamps = EpisodeTimestampsSchema.parse(readJson(timestampsPath));
+    validateEpisodeTtsAudio(episodeDir, timestamps);
+    checks.push({
+      name: 'elevenlabs_only_speed_and_sha_cache',
+      passed: true,
+      detail: `${timestamps.blocks.length} block(s) verified in shared .cache/tts/ with no manual speedup.`,
+    });
+  } catch (err) {
+    checks.push({
+      name: 'elevenlabs_only_speed_and_sha_cache',
+      passed: false,
+      detail: err instanceof Error ? err.message : String(err),
+    });
+  }
 
   // 2. Render file & ffprobe checks
   const videoPath = path.join(episodeDir, 'renders', `${slug}_v${version}.mp4`);

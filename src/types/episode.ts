@@ -79,6 +79,14 @@ export const CharacterPoseSchema = z.enum([
   'raiseHands',
   'holdBow',
   'holdGada',
+  'handOnChest',
+  'curseRaise',
+  'bless',
+  'wipeTear',
+  'kneel',
+  'sitMeditate',
+  'shootBow',
+  'armsFolded',
 ]);
 export type CharacterPose = z.infer<typeof CharacterPoseSchema>;
 
@@ -164,9 +172,13 @@ export const BlockAudioMetaSchema = z.object({
   blockIndex: z.number().int().min(0),
   speaker: z.string(),
   voiceId: z.string(),
+  modelId: z.string().optional(),
+  outputFormat: z.string().optional(),
+  settings: z.record(z.string(), z.unknown()).optional(),
   text: z.string(),
   lineIds: z.array(z.string()),
   cacheKey: z.string(),
+  audioSha256: z.string().optional(),
   audioFile: z.string(),
   startSec: z.number(),
   durationSec: z.number(),
@@ -181,11 +193,24 @@ export const EpisodeTimestampsSchema = z.object({
 });
 export type EpisodeTimestamps = z.infer<typeof EpisodeTimestampsSchema>;
 
+export const ActionEffectSchema = z.enum([
+  'none',
+  'curse_wave',
+  'golden_smile_aura',
+  'broken_chariot',
+  'arrow_flight',
+  'celestial_ascent',
+  'peepal_tree',
+  'battle_embers',
+]);
+export type ActionEffect = z.infer<typeof ActionEffectSchema>;
+
 export const StoryboardCharacterSchema = z.object({
   id: z.string(),
   preset: CharacterPresetSchema,
   speaker: z.string().optional(),
   x: z.number(), // normalized stage X (-0.5..1.5)
+  yOffset: z.number().optional(), // optional vertical stage offset in px
   scale: z.number().default(1),
   facing: z.enum(['left', 'right']).default('right'),
   expression: CharacterExpressionSchema.default('calm'),
@@ -193,6 +218,11 @@ export const StoryboardCharacterSchema = z.object({
   showHalo: z.boolean().optional(),
   ghost: z.boolean().optional(),
   longShadow: z.boolean().optional(),
+  blindfold: z.boolean().optional(),
+  tear: z.boolean().optional(),
+  glowPalm: z.boolean().optional(),
+  glowColor: z.string().optional(),
+  headTiltDeg: z.number().optional(),
 });
 export type StoryboardCharacter = z.infer<typeof StoryboardCharacterSchema>;
 
@@ -244,6 +274,7 @@ export const StoryboardSceneSchema = z.object({
     ])
     .optional(),
   characters: z.array(StoryboardCharacterSchema).default([]),
+  actionEffects: z.array(ActionEffectSchema).optional(),
   ctaLogoReveal: z.boolean().optional(),
   ctaText: z.string().optional(),
   sfxCues: z

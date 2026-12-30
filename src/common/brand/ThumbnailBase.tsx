@@ -2,10 +2,6 @@ import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import type { ThumbnailRenderProps } from '../../types/episode';
 import { BRAND, FONTS, MOOD_PALETTES, SAFE_ZONES } from '../theme';
-import { SkyBackdrop } from '../scenes/SkyBackdrop';
-import { Sunbeams } from '../scenes/Sunbeams';
-import { Landscapes } from '../scenes/Landscapes';
-import { CharacterRig } from '../characters/CharacterRig';
 
 /**
  * Thumbnail component:
@@ -16,23 +12,19 @@ import { CharacterRig } from '../characters/CharacterRig';
 export const ThumbnailBase: React.FC<ThumbnailRenderProps> = ({
   title,
   mood,
-  characterPreset,
   format,
   seriesBadge,
 }) => {
   const isShort = format === 'short';
   const p = MOOD_PALETTES[mood];
+  const backdropStyle = {
+    background: `linear-gradient(180deg, ${p.skyTop} 0%, ${p.skyMid} 55%, ${p.skyBottom} 100%)`,
+  };
 
   if (!isShort) {
     return (
-      <AbsoluteFill>
-        <SkyBackdrop mood={mood} />
-        <Sunbeams opacity={0.18} />
-        <Landscapes mood={mood} kind="desert" layer="far" />
-        <Landscapes mood={mood} kind="desert" layer="ground" />
-        <svg viewBox="0 0 1280 720" width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
-          <CharacterRig preset={characterPreset} x={940} y={760} scale={1.55} expression="smile" showHalo />
-        </svg>
+      <AbsoluteFill style={backdropStyle}>
+        {/* Minimal backdrop stub — plug regenerated src/common/scenes/* & characters/* back in here */}
         <div
           style={{
             position: 'absolute',
@@ -92,12 +84,8 @@ export const ThumbnailBase: React.FC<ThumbnailRenderProps> = ({
 
   // Short-form 9:16 (1080x1920) with title strictly inside 3:4 IG grid safe area
   return (
-    <AbsoluteFill>
-      <SkyBackdrop mood={mood} />
-      <Sunbeams opacity={0.18} />
-      <Landscapes mood={mood} kind="desert" layer="far" />
-      <Landscapes mood={mood} kind="desert" layer="mid" />
-      <Landscapes mood={mood} kind="desert" layer="ground" />
+    <AbsoluteFill style={backdropStyle}>
+      {/* Minimal backdrop stub — plug regenerated src/common/scenes/* & characters/* back in here */}
 
       {/* Smooth readability vignette behind title zone (zero hard edge) */}
       <div
@@ -110,23 +98,6 @@ export const ThumbnailBase: React.FC<ThumbnailRenderProps> = ({
           background: `linear-gradient(180deg, rgba(2,28,26,0.12) 0%, rgba(2,28,26,${p.dark ? 0.56 : 0.48}) 42%, rgba(2,28,26,0.22) 72%, transparent 100%)`,
         }}
       />
-
-      {/* Hero character positioned squarely inside the 3:4 grid frame */}
-      <svg
-        viewBox="0 0 1080 1920"
-        width="100%"
-        height="100%"
-        style={{ position: 'absolute', inset: 0 }}
-      >
-        <CharacterRig
-          preset={characterPreset}
-          x={540}
-          y={1620}
-          scale={1.85}
-          expression="smile"
-          showHalo
-        />
-      </svg>
 
       {/* Safe-zone brand emblem + Title (strictly Y >= 290px so IG 3:4 crop never cuts top) */}
       <div

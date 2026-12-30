@@ -1,12 +1,71 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT_DIR } from './lib/utils';
+import { ROOT_DIR, canonicalJson, probeMedia, readJson, sha256, sha256File, writeJson } from './lib/utils';
 
 interface AssetCue {
   file: string;
   prompt: string;
   durationSec?: number;
+}
+
+interface AudioCatalogEntry {
+  file: string;
+  durationSec: number;
+  description: string;
+  source: 'elevenlabs' | 'codex_builtin' | 'cc0';
+  requestSha256: string;
+  audioSha256: string;
+  createdAt: string;
+}
+
+interface AudioCatalog {
+  updatedAt: string | null;
+  sfx: AudioCatalogEntry[];
+  music: AudioCatalogEntry[];
+}
+
+const CATALOG_PATH = path.join(ROOT_DIR, 'assets', 'audio_catalog.json');
+
+function loadCatalog(): AudioCatalog {
+  if (!fs.existsSync(CATALOG_PATH)) {
+    return { updatedAt: null, sfx: [], music: [] };
+  }
+  const raw = readJson<Partial<AudioCatalog>>(CATALOG_PATH);
+  return {
+    updatedAt: raw.updatedAt ?? null,
+    sfx: Array.isArray(raw.sfx) ? raw.sfx : [],
+    music: Array.isArray(raw.music) ? raw.music : [],
+  };
+}
+
+function saveCatalog(catalog: AudioCatalog): void {
+  catalog.updatedAt = new Date().toISOString();
+  writeJson(CATALOG_PATH, catalog);
+}
+
+function findCatalogEntry(
+  entries: AudioCatalogEntry[],
+  requestSha: string,
+): AudioCatalogEntry | null {
+  const existing = entries.find((e) => e.requestSha256 === requestSha);
+  if (!existing) return null;
+  const absPath = path.join(ROOT_DIR, 'assets', existing.file);
+  return fs.existsSync(absPath) ? existing : null;
+}
+
+function upsertCatalogEntry(
+  entries: AudioCatalogEntry[],
+  entry: AudioCatalogEntry,
+): void {
+  const idx = entries.findIndex(
+    (e) => e.requestSha256 === entry.requestSha256 || e.file === entry.file,
+  );
+  if (idx >= 0) {
+    entries[idx] = entry;
+  } else {
+    entries.push(entry);
+  }
 }
 
 /**
@@ -47,13 +106,43 @@ const MUSIC_LIBRARY: Array<{ file: string; prompt: string; lengthMs: number }> =
   },
 ];
 
-async function generateSfx(apiKey: string, cue: AssetCue) {
-  const outPath = path.join(ROOT_DIR, 'assets', 'sfx', cue.file);
-  if (fs.existsSync(outPath)) {
-    console.log(`  [SKIP] SFX already exists: ${cue.file}`);
+async function generateSfx(
+  apiKey: string,
+  cue: AssetCue,
+  catalog: AudioCatalog,
+) {
+  const requestSha = sha256(
+    canonicalJson({
+      kind: 'sfx',
+      prompt: cue.prompt.trim(),
+      durationSec: cue.durationSec,
+      promptInfluence: 0.45,
+    }),
+  );
+  const shortSha = requestSha.slice(0, 12);
+  const cached = findCatalogEntry(catalog.sfx, requestSha);
+  if (cached) {
+    console.log(`  [CACHE HIT] SFX sha256=${shortSha} -> reusing assets/${cached.file}`);
     return;
   }
-  console.log(`  [GEN SFX] ${cue.file}...`);
+
+  const relFile = path.posix.join('sfx', cue.file);
+  const outPath = path.join(ROOT_DIR, 'assets', relFile);
+  if (fs.existsSync(outPath)) {
+    upsertCatalogEntry(catalog.sfx, {
+      file: relFile,
+      durationSec: Number(probeMedia(outPath).durationSec.toFixed(2)),
+      description: cue.prompt.trim(),
+      source: 'elevenlabs',
+      requestSha256: requestSha,
+      audioSha256: sha256File(outPath),
+      createdAt: new Date().toISOString(),
+    });
+    saveCatalog(catalog);
+    console.log(`  [INDEXED] SFX already exists: assets/${relFile} (sha256=${shortSha})`);
+    return;
+  }
+  console.log(`  [GEN SFX] ${cue.file} (sha256=${shortSha})...`);
   const res = await fetch('https://api.elevenlabs.io/v1/sound-generation', {
     method: 'POST',
     headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json' },
@@ -66,20 +155,57 @@ async function generateSfx(apiKey: string, cue: AssetCue) {
   if (!res.ok) {
     throw new Error(`SFX generation failed for ${cue.file} (${res.status}): ${await res.text()}`);
   }
+  const bytes = Buffer.from(await res.arrayBuffer());
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, Buffer.from(await res.arrayBuffer()));
+  fs.writeFileSync(outPath, bytes);
+  upsertCatalogEntry(catalog.sfx, {
+    file: relFile,
+    durationSec: Number(probeMedia(outPath).durationSec.toFixed(2)),
+    description: cue.prompt.trim(),
+    source: 'elevenlabs',
+    requestSha256: requestSha,
+    audioSha256: sha256(bytes),
+    createdAt: new Date().toISOString(),
+  });
+  saveCatalog(catalog);
 }
 
 async function generateMusic(
   apiKey: string,
   track: { file: string; prompt: string; lengthMs: number },
+  catalog: AudioCatalog,
 ) {
-  const outPath = path.join(ROOT_DIR, 'assets', 'music', track.file);
-  if (fs.existsSync(outPath)) {
-    console.log(`  [SKIP] Music already exists: ${track.file}`);
+  const requestSha = sha256(
+    canonicalJson({
+      kind: 'music',
+      prompt: track.prompt.trim(),
+      lengthMs: track.lengthMs,
+    }),
+  );
+  const shortSha = requestSha.slice(0, 12);
+  const cached = findCatalogEntry(catalog.music, requestSha);
+  if (cached) {
+    console.log(`  [CACHE HIT] Music sha256=${shortSha} -> reusing assets/${cached.file}`);
     return;
   }
-  console.log(`  [GEN MUSIC] ${track.file} (${track.lengthMs / 1000}s)...`);
+
+  const relFile = path.posix.join('music', track.file);
+  const outPath = path.join(ROOT_DIR, 'assets', relFile);
+  if (fs.existsSync(outPath)) {
+    upsertCatalogEntry(catalog.music, {
+      file: relFile,
+      durationSec: Number(probeMedia(outPath).durationSec.toFixed(2)),
+      description: track.prompt.trim(),
+      source: 'elevenlabs',
+      requestSha256: requestSha,
+      audioSha256: sha256File(outPath),
+      createdAt: new Date().toISOString(),
+    });
+    saveCatalog(catalog);
+    console.log(`  [INDEXED] Music already exists: assets/${relFile} (sha256=${shortSha})`);
+    return;
+  }
+  console.log(`  [GEN MUSIC] ${track.file} (${track.lengthMs / 1000}s, sha256=${shortSha})...`);
   const res = await fetch('https://api.elevenlabs.io/v1/music', {
     method: 'POST',
     headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json' },
@@ -91,19 +217,55 @@ async function generateMusic(
   if (!res.ok) {
     throw new Error(`Music generation failed for ${track.file} (${res.status}): ${await res.text()}`);
   }
+  const bytes = Buffer.from(await res.arrayBuffer());
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, Buffer.from(await res.arrayBuffer()));
+  fs.writeFileSync(outPath, bytes);
+  upsertCatalogEntry(catalog.music, {
+    file: relFile,
+    durationSec: Number(probeMedia(outPath).durationSec.toFixed(2)),
+    description: track.prompt.trim(),
+    source: 'elevenlabs',
+    requestSha256: requestSha,
+    audioSha256: sha256(bytes),
+    createdAt: new Date().toISOString(),
+  });
+  saveCatalog(catalog);
 }
 
 async function main() {
   const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
-  if (!apiKey) {
-    throw new Error('ELEVENLABS_API_KEY is missing in .env');
+  const catalog = loadCatalog();
+  console.log('Populating reusable ElevenLabs SFX & Music library (catalog: assets/audio_catalog.json)...');
+  for (const sfx of SFX_LIBRARY) {
+    const requestSha = sha256(
+      canonicalJson({
+        kind: 'sfx',
+        prompt: sfx.prompt.trim(),
+        durationSec: sfx.durationSec,
+        promptInfluence: 0.45,
+      }),
+    );
+    const outPath = path.join(ROOT_DIR, 'assets', 'sfx', sfx.file);
+    if (!findCatalogEntry(catalog.sfx, requestSha) && !fs.existsSync(outPath) && !apiKey) {
+      throw new Error('ELEVENLABS_API_KEY is missing in .env');
+    }
+    await generateSfx(apiKey ?? '', sfx, catalog);
   }
-  console.log('Populating reusable ElevenLabs SFX & Music library (one-time credit spend)...');
-  for (const sfx of SFX_LIBRARY) await generateSfx(apiKey, sfx);
-  for (const track of MUSIC_LIBRARY) await generateMusic(apiKey, track);
-  console.log('\nDone! Shared assets cached in assets/sfx/ and assets/music/.');
+  for (const track of MUSIC_LIBRARY) {
+    const requestSha = sha256(
+      canonicalJson({
+        kind: 'music',
+        prompt: track.prompt.trim(),
+        lengthMs: track.lengthMs,
+      }),
+    );
+    const outPath = path.join(ROOT_DIR, 'assets', 'music', track.file);
+    if (!findCatalogEntry(catalog.music, requestSha) && !fs.existsSync(outPath) && !apiKey) {
+      throw new Error('ELEVENLABS_API_KEY is missing in .env');
+    }
+    await generateMusic(apiKey ?? '', track, catalog);
+  }
+  console.log('\nDone! Shared assets saved in assets/sfx/ & assets/music/ (catalog: assets/audio_catalog.json).');
 }
 
 main().catch((err) => {

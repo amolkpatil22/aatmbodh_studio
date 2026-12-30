@@ -16,7 +16,8 @@ description: Generate multi-character block-wise Hindi voiceover via ElevenLabs 
   - Pure-narrator short → **1 single block** (best flow, emotion, and fast cadence).
   - Multi-character → **splits only when the speaker changes**.
   - Long-form (`3–4 min`) → cap blocks around **`~1,050` characters** at line breaks so editing one act doesn't regenerate unchanged acts.
-- **Strict hash caching:** Cache key = hash of `(modelId, voiceId, mergedText, settings)` saved in `episodes/<folder>/audio/cache/`. Unchanged blocks are reused from cache on revisions.
+- **Strict shared SHA-256 caching:** Each block gets a full 64-char canonical SHA-256 of `(modelId, voiceId, outputFormat, settings, text)` saved once in `.cache/tts/<sha256>.mp3` (+ `.json` metadata including `audioSha256`). When the same SHA comes up again — in revisions, across episodes, or after deleting test episode folders — the cached file is reused immediately with zero API calls and zero per-episode MP3 copies.
+- **Speed control (ElevenLabs ONLY):** Control speech pace **strictly** via `settings.speed` (`0.7–1.2`) in `studio/voices.json` — **NEVER** speed up audio manually in code or FFmpeg (`atempo`, `asetrate`, `audio/fast/`). `audio:mix` and `qa:episode` reject `audio/fast/`, non-cache paths, SHA mismatches, and duration mismatches.
 - **Timestamps:** Request `/with-timestamps` per block, strip `[audio tags]` during `alignmentToWords()`, offset timings by block start time, and write unified `audio/timestamps.json` (drives captions, mouth sync, and camera cuts).
 
 ## 3. Pause & Emotional Delivery Choreography
@@ -25,16 +26,17 @@ description: Generate multi-character block-wise Hindi voiceover via ElevenLabs 
 - **Role contrast:** Keep narrator crisp/forward (`speed: 1.08`), youth lively (`1.08`), Krishna calm/resonant (`1.02`), elders measured (`1.00`).
 
 ## 4. Post-Audio Duration Gate (STRICT)
-- Right after `tts:blocks` completes, inspect exact audio duration:
-  - **Short-form (`9:16`):** `<= 75s` ideal | `75–89s` tight OK | **`>= 90s` (`1:30`): FAIL — TRIM THE SCRIPT** (do NOT distort speech speed) and re-run `tts:blocks` (unchanged blocks stay cached).
+- **Over-duration rule:** Right after `tts:blocks` completes, inspect exact audio duration:
+  - **Short-form (`9:16`):** `<= 75s` ideal | `75–89s` tight OK | **`>= 90s` (`1:30`): FAIL — TRIM THE SCRIPT** (do NOT distort speech speed in code/FFmpeg; only adjust `speed` in `studio/voices.json` for ElevenLabs) and re-run `tts:blocks` (unchanged blocks stay cached by SHA-256).
   - **Long-form (`16:9`):** Target **`180–240s` (`3–4 min`)**.
 
-## 5. Copyright-Free Music & SFX (Cross-Platform: YouTube + Instagram)
-- **Priority 1 (always):** Reuse existing cached files in `assets/music/` and `assets/sfx/`.
-- **Priority 2 — Codex / GPT Engine Rule:** If running inside **Codex / GPT** (or an environment with its own built-in SFX/music generation tool), **use that built-in tool ONLY** (do **NOT** call `npm run assets:generate` / ElevenLabs for Music or SFX). Save outputs straight into `assets/music/` or `assets/sfx/` (confirm commercial cross-platform rights for YouTube & Instagram) so every engine reuses them.
-- **Priority 3 — Other Engines (no built-in SFX/music tool):** Use **ElevenLabs Music & SFX API** (`npm run assets:generate`, safe for **both YT and IG**, no attribution required). Generate once and cache permanently in `assets/music/` & `assets/sfx/` (`bansuri_cue`, `temple_bell`, `shankh`, `whoosh`, `shimmer`, `bow_draw`, `arrow_release`, `thunder_soft`; `devotional_calm`, `mystery_riddle`, `epic_mahabharata`, `emotional_reflection`).
+## 5. Copyright-Free Music & SFX (`assets/audio_catalog.json`, Cross-Platform: YouTube + Instagram)
+- **Step 1 — Check catalog FIRST (mandatory):** Always read `assets/audio_catalog.json` first to see which SFX (`sfx[]`) and music (`music[]`) are already available, along with their actual `durationSec`, `description`, `source`, and SHAs. Reuse matching entries directly.
+- **Step 2 — If missing, generate/download and update catalog:**
+  - **Inside Codex / GPT (or an environment with its own built-in SFX/music tool):** Use that built-in tool ONLY (do **NOT** call `npm run assets:generate` / ElevenLabs for Music or SFX). Save into `assets/sfx/` or `assets/music/` (confirm commercial cross-platform rights for YouTube & Instagram).
+  - **Other Engines (no built-in SFX/music tool):** Use **ElevenLabs Music & SFX API** (`npm run assets:generate`, safe for **both YT and IG**, no attribution required) or strictly **CC0** (public-domain) sounds.
+  - **Always update `assets/audio_catalog.json`** right after adding any file: add `{ file, durationSec (probed with ffprobe), description, source, requestSha256, audioSha256, createdAt }` under `sfx[]` or `music[]` so future episodes reuse it instead of downloading/generating again. (`npm run assets:generate` updates it automatically.)
 - **NEVER bake YouTube Audio Library tracks** into videos uploaded to Instagram (and vice versa for Meta Sound Collection).
-- **Free fallback:** Strictly **CC0** (public-domain) sounds only.
 
 ## 6. Audio Mastering (`npm run audio:mix`)
 - Follow real TTS duration (`timestamps.totalDurationSec` + tiny `<= 0.4s` tail fade capped under `89.6s` for Shorts) — never pad to placeholder duration.

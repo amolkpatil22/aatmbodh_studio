@@ -9,12 +9,6 @@ import {
 import type { EpisodeRenderProps, StoryboardScene } from '../types/episode';
 import { Camera25D } from '../common/camera/Camera25D';
 import { ParallaxLayer } from '../common/camera/ParallaxLayer';
-import { SkyBackdrop } from '../common/scenes/SkyBackdrop';
-import { Sunbeams } from '../common/scenes/Sunbeams';
-import { Landscapes } from '../common/scenes/Landscapes';
-import { Particles } from '../common/scenes/Particles';
-import { CastShadow } from '../common/scenes/CastShadow';
-import { CharacterRig } from '../common/characters/CharacterRig';
 import { Seesaw } from '../common/explainers/Seesaw';
 import { MapOutline } from '../common/explainers/MapOutline';
 import { Timeline } from '../common/explainers/Timeline';
@@ -28,12 +22,8 @@ import { MOOD_PALETTES } from '../common/theme';
 const SceneView: React.FC<{
   scene: StoryboardScene;
   isShort: boolean;
-  activeSpeaker: string | null;
-}> = ({ scene, isShort, activeSpeaker }) => {
+}> = ({ scene, isShort }) => {
   const palette = MOOD_PALETTES[scene.mood];
-  const stageW = isShort ? 1080 : 1920;
-  const stageH = isShort ? 1920 : 1080;
-  const groundY = isShort ? 1560 : 940;
 
   return (
     <Camera25D
@@ -46,36 +36,17 @@ const SceneView: React.FC<{
       cameraTo={scene.cameraTo}
       cameraShake={scene.cameraShake}
     >
-      {/* Depth 0.2 — Sky & sun (overscanned to guarantee zero edge gaps on pans) */}
-      <ParallaxLayer depth={0.2} bleed={1.16}>
-        <SkyBackdrop mood={scene.mood} />
+      {/* Minimal backdrop stub — plug regenerated src/common/scenes/* components back in here */}
+      <ParallaxLayer depth={0.14} bleed={1.24}>
+        <AbsoluteFill
+          style={{
+            background: `linear-gradient(180deg, ${palette.skyTop} 0%, ${palette.skyMid} 55%, ${palette.skyBottom} 100%)`,
+          }}
+        />
       </ParallaxLayer>
 
-      {/* Depth 0.28 — Distant hills / temple / cosmos rings */}
-      <ParallaxLayer depth={0.28} bleed={1.18}>
-        <Landscapes mood={scene.mood} kind={scene.landscape} layer="far" />
-      </ParallaxLayer>
-
-      {scene.sunbeams && (
-        <ParallaxLayer depth={0.35} bleed={1.18}>
-          <Sunbeams color={palette.sun} opacity={palette.dark ? 0.08 : 0.14} />
-        </ParallaxLayer>
-      )}
-
-      {/* Depth 0.55 — Midground hills, camp tents, trees */}
-      <ParallaxLayer depth={0.55} bleed={1.18}>
-        <Landscapes mood={scene.mood} kind={scene.landscape} layer="mid" />
-      </ParallaxLayer>
-
-      {/* Atmospheric particles behind foreground cards/explainers for crisp text legibility */}
-      <ParallaxLayer depth={0.78} bleed={1.12}>
-        <Particles kind={scene.particles} color={palette.particle} />
-      </ParallaxLayer>
-
-      {/* Depth 1.0 — Ground + characters + explainer props */}
-      <ParallaxLayer depth={1.0} bleed={1.04}>
-        <Landscapes mood={scene.mood} kind={scene.landscape} layer="ground" />
-
+      {/* Depth 1.0 — Explainer props (plug regenerated src/common/characters/* & effects back in here) */}
+      <ParallaxLayer depth={1.0} bleed={1.06}>
         {scene.explainer && (
           <div
             style={{
@@ -120,50 +91,6 @@ const SceneView: React.FC<{
             )}
           </div>
         )}
-
-        <svg
-          viewBox={`0 0 ${stageW} ${stageH}`}
-          width="100%"
-          height="100%"
-          style={{ position: 'absolute', inset: 0, zIndex: 20 }}
-        >
-          {scene.characters.map((ch) => {
-            const cx = ch.x * stageW;
-            const charScale = ch.scale * (isShort ? 1.55 : 1.15);
-            const isSpeaking =
-              !ch.ghost && Boolean(ch.speaker) && ch.speaker === activeSpeaker;
-            return (
-              <React.Fragment key={ch.id}>
-                {!ch.ghost && (
-                  <CastShadow
-                    x={cx}
-                    y={groundY}
-                    width={150 * charScale}
-                    longShadow={ch.longShadow}
-                    facing={ch.facing}
-                  />
-                )}
-                <CharacterRig
-                  preset={ch.preset}
-                  x={cx}
-                  y={groundY}
-                  scale={charScale}
-                  facing={ch.facing}
-                  expression={ch.expression}
-                  pose={isSpeaking && ch.pose === 'idle' ? 'talk' : ch.pose}
-                  speaking={isSpeaking}
-                  showHalo={ch.showHalo}
-                  ghost={ch.ghost}
-                />
-              </React.Fragment>
-            );
-          })}
-        </svg>
-      </ParallaxLayer>
-
-      {/* Depth 1.25 — Foreground grass silhouettes moving faster for genuine 2.5D storybook depth */}
-      <ParallaxLayer depth={1.25} bleed={1.12}>
-        <Landscapes mood={scene.mood} kind={scene.landscape} layer="foreground" />
       </ParallaxLayer>
     </Camera25D>
   );
@@ -179,11 +106,6 @@ export const EpisodeRenderer: React.FC<EpisodeRenderProps> = ({
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const isShort = storyboard.format === 'short';
-
-  const activeWord = timestamps.words.find(
-    (w) => t >= w.startSec && t <= w.endSec + 0.08,
-  );
-  const activeSpeaker = activeWord?.speaker ?? null;
 
   const sceneIdx = (() => {
     const idx = storyboard.scenes.findIndex((s) => t >= s.startSec && t < s.endSec);
@@ -205,11 +127,11 @@ export const EpisodeRenderer: React.FC<EpisodeRenderProps> = ({
 
       {showCrossfade && prevScene && (
         <AbsoluteFill style={{ opacity: 1 }}>
-          <SceneView scene={prevScene} isShort={isShort} activeSpeaker={activeSpeaker} />
+          <SceneView scene={prevScene} isShort={isShort} />
         </AbsoluteFill>
       )}
       <AbsoluteFill style={{ opacity: blendAlpha }}>
-        <SceneView scene={scene} isShort={isShort} activeSpeaker={activeSpeaker} />
+        <SceneView scene={scene} isShort={isShort} />
       </AbsoluteFill>
 
       {scene.ctaLogoReveal && (
